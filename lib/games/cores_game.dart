@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:projeto/services/tts_service.dart';
 import 'package:projeto/widgets/avisos.dart';
+import 'package:projeto/widgets/chave_dica.dart';
+import 'package:projeto/widgets/layout_jogo.dart';
 
 class CoresGame extends StatefulWidget {
   const CoresGame({super.key});
@@ -175,22 +177,10 @@ class _CoresGameState extends State<CoresGame>
             ),
           ),
 
-          Row(
-            children: [
-              Icon(Icons.lightbulb, color: Colors.amber[700], size: 28),
+          ChaveDica(
+            ativa: ajudaAtivada,
 
-              Switch(
-                value: ajudaAtivada,
-
-                activeThumbColor: Colors.amber,
-
-                onChanged: (value) {
-                  setState(() {
-                    ajudaAtivada = value;
-                  });
-                },
-              ),
-            ],
+            aoMudar: (value) => setState(() => ajudaAtivada = value),
           ),
         ],
 
@@ -203,182 +193,169 @@ class _CoresGameState extends State<CoresGame>
         ),
       ),
 
-      body: Padding(
-        padding: const EdgeInsets.all(16),
+      body: LayoutJogo(
+        cabecalho: Card(
+          elevation: 4,
 
-        child: Column(
-          children: [
-            Card(
-              elevation: 4,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
 
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(24),
-              ),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
 
-              child: Padding(
-                padding: const EdgeInsets.all(14),
+            child: Column(
+              children: [
+                Text(
+                  'Que cor é essa?',
 
-                child: Column(
-                  children: [
-                    Text(
-                      'Que cor é essa?',
+                  style: TextStyle(
+                    fontSize: 24,
+
+                    fontWeight: FontWeight.bold,
+
+                    color: Colors.indigo[700],
+                  ),
+                ),
+
+                const SizedBox(height: 14),
+
+                // COR DA FASE
+                Container(
+                  height: 150,
+
+                  width: 150,
+
+                  decoration: BoxDecoration(
+                    color: fasesEmbaralhadas[faseAtual]['cor'],
+
+                    shape: BoxShape.circle,
+
+                    border: Border.all(color: Colors.black12, width: 3),
+
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black26, blurRadius: 8),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 14),
+
+                SizedBox(
+                  width: double.infinity,
+
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.indigo,
+
+                      foregroundColor: Colors.white,
+
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+
+                    onPressed: falarCorAtual,
+
+                    icon: const Icon(Icons.volume_up_rounded, size: 22),
+
+                    label: const Text(
+                      'Ouvir Cor',
 
                       style: TextStyle(
-                        fontSize: 24,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        itemCount: opcoes.length,
+
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+
+          crossAxisSpacing: 12,
+
+          mainAxisSpacing: 12,
+
+          childAspectRatio: 1.6,
+        ),
+
+        itemBuilder: (context, index) {
+          final opcao = opcoes[index];
+
+          final bool ehCorreto = opcao == respostaCorreta;
+
+          return AnimatedBuilder(
+            animation: _controller,
+
+            builder: (context, child) {
+              final brilho = ajudaAtivada && ehCorreto;
+
+              return Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+
+                  boxShadow:
+                      brilho
+                          ? [
+                            BoxShadow(
+                              color: Colors.green.withValues(
+                                alpha: 0.2 + (_controller.value * 0.4),
+                              ),
+
+                              blurRadius: 10 + (_controller.value * 18),
+
+                              spreadRadius: 1 + (_controller.value * 4),
+                            ),
+                          ]
+                          : [],
+                ),
+
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+
+                    foregroundColor: Colors.black,
+
+                    elevation: 3,
+
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                  ),
+
+                  onPressed: () {
+                    selecionarResposta(opcao);
+                  },
+
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+
+                    child: Text(
+                      opcao,
+
+                      textAlign: TextAlign.center,
+
+                      style: const TextStyle(
+                        fontSize: 22,
 
                         fontWeight: FontWeight.bold,
-
-                        color: Colors.indigo[700],
                       ),
                     ),
-
-                    const SizedBox(height: 14),
-
-                    // COR DA FASE
-                    Container(
-                      height: 150,
-
-                      width: 150,
-
-                      decoration: BoxDecoration(
-                        color: fasesEmbaralhadas[faseAtual]['cor'],
-
-                        shape: BoxShape.circle,
-
-                        border: Border.all(color: Colors.black12, width: 3),
-
-                        boxShadow: const [
-                          BoxShadow(color: Colors.black26, blurRadius: 8),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    SizedBox(
-                      width: double.infinity,
-
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.indigo,
-
-                          foregroundColor: Colors.white,
-
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-
-                        onPressed: falarCorAtual,
-
-                        icon: const Icon(Icons.volume_up_rounded, size: 22),
-
-                        label: const Text(
-                          'Ouvir Cor',
-
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            // NOMES DAS CORES
-            Expanded(
-              child: GridView.builder(
-                itemCount: opcoes.length,
-
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-
-                  crossAxisSpacing: 12,
-
-                  mainAxisSpacing: 12,
-
-                  childAspectRatio: 1.6,
-                ),
-
-                itemBuilder: (context, index) {
-                  final opcao = opcoes[index];
-
-                  final bool ehCorreto = opcao == respostaCorreta;
-
-                  return AnimatedBuilder(
-                    animation: _controller,
-
-                    builder: (context, child) {
-                      final brilho = ajudaAtivada && ehCorreto;
-
-                      return Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(18),
-
-                          boxShadow:
-                              brilho
-                                  ? [
-                                    BoxShadow(
-                                      color: Colors.green.withValues(
-                                        alpha: 0.2 + (_controller.value * 0.4),
-                                      ),
-
-                                      blurRadius: 10 + (_controller.value * 18),
-
-                                      spreadRadius: 1 + (_controller.value * 4),
-                                    ),
-                                  ]
-                                  : [],
-                        ),
-
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-
-                            foregroundColor: Colors.black,
-
-                            elevation: 3,
-
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                          ),
-
-                          onPressed: () {
-                            selecionarResposta(opcao);
-                          },
-
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-
-                            child: Text(
-                              opcao,
-
-                              textAlign: TextAlign.center,
-
-                              style: const TextStyle(
-                                fontSize: 22,
-
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
+              );
+            },
+          );
+        },
       ),
     );
   }

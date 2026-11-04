@@ -65,3 +65,7 @@ pubspec.lock
 *.so
 
 
+
+# Testes das regras do Firestore
+test_firestore/node_modules/
+test_firestore/*.log

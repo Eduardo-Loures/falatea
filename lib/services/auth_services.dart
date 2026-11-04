@@ -2,11 +2,12 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class AuthService extends ChangeNotifier {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseAuth _auth;
   User? usuario;
   bool isLoading = true;
 
-  AuthService() {
+  // auth só é informado nos testes
+  AuthService({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance {
     _authCheck();
   }
 
@@ -106,24 +107,68 @@ class AuthService extends ChangeNotifier {
     await _auth.signOut();
   }
 
+  // Confirma a senha antes de uma ação sensível. O Firebase também exige um
+  // login recente para excluir a conta.
+  Future<String?> reautenticar(String senha) async {
+    final user = _auth.currentUser;
+    final email = user?.email;
+    if (user == null || email == null) {
+      return 'Sua sessão expirou. Entre novamente.';
+    }
+
+    try {
+      await user.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: email, password: senha),
+      );
+      return null;
+    } on FirebaseAuthException catch (e) {
+      switch (e.code) {
+        case 'wrong-password':
+        case 'invalid-credential':
+          return 'Senha incorreta.';
+        case 'too-many-requests':
+          return 'Muitas tentativas. Tente novamente mais tarde.';
+        case 'network-request-failed':
+          return 'Sem conexão com a internet.';
+        default:
+          return 'Não foi possível confirmar a senha: ${e.message}';
+      }
+    } catch (e) {
+      return 'Erro inesperado: $e';
+    }
+  }
+
+  // Exclui o usuário do Firebase. Chame depois de apagar os dados dele.
+  Future<String?> excluirUsuario() async {
+    try {
+      await _auth.currentUser?.delete();
+      usuario = null;
+      notifyListeners();
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return 'Não foi possível excluir a conta: ${e.message ?? e.code}';
+    } catch (e) {
+      return 'Erro inesperado: $e';
+    }
+  }
+
   // Resetar senha
+  // Não informa se o email tem conta: isso protege quem está cadastrado e
+  // funciona com a proteção contra enumeração de emails do Firebase.
   Future<String?> resetarSenha(String email) async {
     try {
-      // Verifica se email existe
-      final methods = await _auth.fetchSignInMethodsForEmail(email);
-
-      if (methods.isEmpty) {
-        return 'Email não encontrado.\nVerifique se digitou corretamente.';
-      }
-
       await _auth.sendPasswordResetEmail(email: email);
       return null; // Sucesso
     } on FirebaseAuthException catch (e) {
       switch (e.code) {
+        case 'user-not-found':
+          return null;
         case 'invalid-email':
           return 'Email inválido.';
-        case 'user-not-found':
-          return 'Usuário não encontrado.';
+        case 'too-many-requests':
+          return 'Muitas tentativas. Tente novamente mais tarde.';
+        case 'network-request-failed':
+          return 'Sem conexão com a internet.';
         default:
           return 'Erro ao enviar email: ${e.message}';
       }

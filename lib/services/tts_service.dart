@@ -131,21 +131,18 @@ class TtsService extends ChangeNotifier {
 
       try {
         // TENTA PRIMEIRO: Vozes de alta qualidade (network)
-        if (_vozFeminina) {
-          await _tts.setVoice({
-            "name": "pt-br-x-pte-network",
-            "locale": "pt-BR",
-          });
-          debugPrint('✅ Voz feminina de alta qualidade definida');
-          vozDefinida = true;
-        } else {
-          await _tts.setVoice({
-            "name": "pt-br-x-ptd-network",
-            "locale": "pt-BR",
-          });
-          debugPrint('✅ Voz masculina de alta qualidade definida');
-          vozDefinida = true;
-        }
+        // O plugin devolve 1 se trocou a voz e 0 se ela não existe no aparelho
+        final resultado = await _tts.setVoice({
+          "name":
+              _vozFeminina ? "pt-br-x-pte-network" : "pt-br-x-ptd-network",
+          "locale": "pt-BR",
+        });
+        vozDefinida = resultado == 1;
+        debugPrint(
+          vozDefinida
+              ? '✅ Voz de alta qualidade definida'
+              : '⚠️ Voz de alta qualidade não existe neste aparelho',
+        );
       } catch (e) {
         debugPrint('⚠️ Vozes de alta qualidade não disponíveis: $e');
         vozDefinida = false;
@@ -177,9 +174,11 @@ class TtsService extends ChangeNotifier {
                           name.contains('pte') ||
                           name.contains('f0');
                     } else {
-                      return name.contains('male') ||
-                          name.contains('ptd') ||
-                          name.contains('m0');
+                      // "female" contém "male", por isso a exclusão explícita
+                      return !name.contains('female') &&
+                          (name.contains('male') ||
+                              name.contains('ptd') ||
+                              name.contains('m0'));
                     }
                   }).toList();
 

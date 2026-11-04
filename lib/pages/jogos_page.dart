@@ -32,7 +32,8 @@ class JogosPage extends StatelessWidget {
         ),
       ),
 
-      body: Padding(
+      // Rola em telas pequenas e na horizontal, para todo jogo ficar alcançável
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
 
         child: Column(

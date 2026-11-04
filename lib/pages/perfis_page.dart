@@ -5,6 +5,7 @@ import 'package:projeto/models/perfil_model.dart';
 import 'package:projeto/services/acessibilidade_service.dart';
 import 'package:projeto/services/cloudinary_service.dart';
 import 'package:projeto/services/perfil_service.dart';
+import 'package:projeto/utils/icones_app.dart';
 import 'package:projeto/utils/paleta_acessivel.dart';
 import 'package:projeto/widgets/avisos.dart';
 import 'package:provider/provider.dart';
@@ -26,11 +27,12 @@ class PerfisPage extends StatelessWidget {
 
           return GridView.builder(
             padding: const EdgeInsets.all(16),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               crossAxisSpacing: 16,
               mainAxisSpacing: 16,
-              childAspectRatio: 0.75,
+              // Avatar, botões e espaços são fixos; o texto cresce com a fonte
+              mainAxisExtent: 160 + MediaQuery.textScalerOf(context).scale(80),
             ),
             itemCount: perfilService.perfis.length,
             itemBuilder: (context, index) {
@@ -52,26 +54,31 @@ class PerfisPage extends StatelessWidget {
 
   Widget _buildEmptyState(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.person_add_outlined, size: 100, color: Colors.grey[400]),
-          const SizedBox(height: 24),
-          Text(
-            'Nenhum perfil criado',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Colors.grey[600],
+      // Rola em telas pequenas; a folga embaixo evita o botão flutuante
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.person_add_outlined, size: 100, color: Colors.grey[400]),
+            const SizedBox(height: 24),
+            Text(
+              'Nenhum perfil criado',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Colors.grey[600],
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Crie um perfil diferente para cada pessoa',
-            style: TextStyle(fontSize: 16, color: Colors.grey[500]),
-          ),
-          const SizedBox(height: 32),
-        ],
+            const SizedBox(height: 8),
+            Text(
+              'Crie um perfil diferente para cada pessoa',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 16, color: Colors.grey[500]),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -256,18 +263,7 @@ class PerfisPage extends StatelessWidget {
     String? erroNome;
     String? erroFoto;
 
-    final icones = [
-      Icons.person,
-      Icons.child_care,
-      Icons.face,
-      Icons.face_2,
-      Icons.mood,
-      Icons.face_3,
-      Icons.face_4,
-      Icons.face_5,
-      Icons.face_6,
-      Icons.face_sharp,
-    ];
+    const icones = IconesApp.perfisComNome;
 
     showDialog(
       context: context,
@@ -380,38 +376,44 @@ class PerfisPage extends StatelessWidget {
                       spacing: 8,
                       runSpacing: 8,
                       children:
-                          icones.map((icone) {
+                          icones.entries.map((entrada) {
+                            final icone = entrada.value;
                             final isSelected = icone == iconeSelecionado;
-                            return InkWell(
-                              onTap: () {
-                                setState(() {
-                                  iconeSelecionado = icone;
-                                });
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color:
-                                      isSelected
-                                          ? corSelecionada.withValues(
-                                            alpha: 0.2,
-                                          )
-                                          : Colors.grey[100],
-                                  border: Border.all(
+                            return Semantics(
+                              label: 'Ícone ${entrada.key}',
+                              button: true,
+                              selected: isSelected,
+                              child: InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    iconeSelecionado = icone;
+                                  });
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        isSelected
+                                            ? corSelecionada.withValues(
+                                              alpha: 0.2,
+                                            )
+                                            : Colors.grey[100],
+                                    border: Border.all(
+                                      color:
+                                          isSelected
+                                              ? corSelecionada
+                                              : Colors.grey[300]!,
+                                      width: isSelected ? 2 : 1,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Icon(
+                                    icone,
                                     color:
                                         isSelected
                                             ? corSelecionada
-                                            : Colors.grey[300]!,
-                                    width: isSelected ? 2 : 1,
+                                            : Colors.grey[600],
                                   ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Icon(
-                                  icone,
-                                  color:
-                                      isSelected
-                                          ? corSelecionada
-                                          : Colors.grey[600],
                                 ),
                               ),
                             );
@@ -432,34 +434,39 @@ class PerfisPage extends StatelessWidget {
                       children:
                           cores.map((cor) {
                             final isSelected = cor == corSelecionada;
-                            return InkWell(
-                              onTap: () {
-                                setState(() {
-                                  corSelecionada = cor;
-                                });
-                              },
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: cor,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color:
-                                        isSelected
-                                            ? Colors.black
-                                            : Colors.white,
-                                    width: isSelected ? 3 : 2,
+                            return Semantics(
+                              label: 'Cor ${PaletaAcessivel.nomeDaCor(cor)}',
+                              button: true,
+                              selected: isSelected,
+                              child: InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    corSelecionada = cor;
+                                  });
+                                },
+                                child: Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: cor,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color:
+                                          isSelected
+                                              ? Colors.black
+                                              : Colors.white,
+                                      width: isSelected ? 3 : 2,
+                                    ),
                                   ),
+                                  child:
+                                      isSelected
+                                          ? const Icon(
+                                            Icons.check,
+                                            color: Colors.white,
+                                            size: 20,
+                                          )
+                                          : null,
                                 ),
-                                child:
-                                    isSelected
-                                        ? const Icon(
-                                          Icons.check,
-                                          color: Colors.white,
-                                          size: 20,
-                                        )
-                                        : null,
                               ),
                             );
                           }).toList(),

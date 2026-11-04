@@ -8,6 +8,7 @@ import 'package:projeto/services/auth_services.dart';
 import 'package:projeto/services/cloudinary_service.dart';
 import 'package:projeto/services/perfil_service.dart';
 import 'package:projeto/services/tts_service.dart';
+import 'package:projeto/utils/icones_app.dart';
 import 'package:projeto/utils/paleta_acessivel.dart';
 import 'package:projeto/widgets/avisos.dart';
 import 'package:provider/provider.dart';
@@ -331,11 +332,24 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       //Carrega categorias salvas
       final coresSalvas = await perfilService.carregarCategoriasPerfilAtivo();
 
+      // Categoria personalizada que não está mais no banco foi excluída
+      final excluidas = categorias.keys.where(
+        (nome) =>
+            !categoriasFixas.contains(nome) && !coresSalvas.containsKey(nome),
+      );
+      for (final nome in excluidas.toList()) {
+        categorias.remove(nome);
+        corDasCategorias.remove(nome);
+      }
+
       coresSalvas.forEach((nome, cor) {
         if (!categorias.containsKey(nome)) {
           categorias[nome] = [];
         }
-        corDasCategorias[nome] = cor;
+        // As fixas seguem sempre a paleta ativa, não a cor salva
+        if (!categoriasFixas.contains(nome)) {
+          corDasCategorias[nome] = cor;
+        }
       });
 
       // Continua carregando os botões personalizados
@@ -589,32 +603,37 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                         children:
                             coresDisponiveis.map((cor) {
                               final isSelected = cor == corSelecionada;
-                              return InkWell(
-                                onTap:
-                                    () => setDialogState(
-                                      () => corSelecionada = cor,
+                              return Semantics(
+                                label: 'Cor ${PaletaAcessivel.nomeDaCor(cor)}',
+                                button: true,
+                                selected: isSelected,
+                                child: InkWell(
+                                  onTap:
+                                      () => setDialogState(
+                                        () => corSelecionada = cor,
+                                      ),
+                                  child: Container(
+                                    width: 44,
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      color: cor,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color:
+                                            isSelected
+                                                ? Colors.black
+                                                : Colors.white,
+                                        width: isSelected ? 3 : 2,
+                                      ),
                                     ),
-                                child: Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: cor,
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color:
-                                          isSelected
-                                              ? Colors.black
-                                              : Colors.white,
-                                      width: isSelected ? 3 : 2,
-                                    ),
+                                    child:
+                                        isSelected
+                                            ? const Icon(
+                                              Icons.check,
+                                              color: Colors.white,
+                                            )
+                                            : null,
                                   ),
-                                  child:
-                                      isSelected
-                                          ? const Icon(
-                                            Icons.check,
-                                            color: Colors.white,
-                                          )
-                                          : null,
                                 ),
                               );
                             }).toList(),
@@ -640,6 +659,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       setDialogState(
                         () => erroNome = 'Digite o nome da categoria',
                       );
+                      return;
+                    }
+
+                    final nomeInvalido = PerfilService.erroNoNomeCategoria(nome);
+                    if (nomeInvalido != null) {
+                      setDialogState(() => erroNome = nomeInvalido);
                       return;
                     }
 
@@ -688,20 +713,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     String? erroImagem;
 
     // Lista de ícones disponíveis
-    final Map<String, IconData> iconesDisponiveis = {
-      'Estrela': Icons.star,
-      'Coração': Icons.favorite,
-      'Rosto': Icons.face,
-      'Bolo': Icons.cake,
-      'Casa': Icons.home,
-      'Pet': Icons.pets,
-      'Escola': Icons.school,
-      'Pessoa': Icons.accessibility,
-      'Banheiro': Icons.bathroom,
-      'Carro': Icons.directions_car,
-      'Música': Icons.music_note,
-      'Celular': Icons.smartphone,
-    };
+    const iconesDisponiveis = IconesApp.botoes;
 
     String iconeSelecionadoNome = 'Estrela';
 
@@ -749,14 +761,15 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                             color: Colors.indigo[700],
                           ),
                           const SizedBox(width: 8),
-                          const Text(
-                            'Categoria:',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 15,
+                          const Expanded(
+                            child: Text(
+                              'Categoria:',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15,
+                              ),
                             ),
                           ),
-                          const Spacer(),
 
                           TextButton.icon(
                             onPressed: () {
@@ -814,11 +827,13 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                             color: Colors.indigo[700],
                           ),
                           const SizedBox(width: 8),
-                          const Text(
-                            'Imagem (Opcional):',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 15,
+                          const Expanded(
+                            child: Text(
+                              'Imagem (Opcional):',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15,
+                              ),
                             ),
                           ),
                         ],
@@ -1085,6 +1100,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     _sincronizarTabController();
 
+    final modoDaltonismo = context.watch<AcessibilidadeService>().modoDaltonismo;
+
     _currentOrientation = MediaQuery.of(context).orientation;
 
     // Verifica se está em modo paisagem
@@ -1350,6 +1367,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                         (_, i) => _buildBotaoComunicacao(
                                           botoes[i],
                                           orientation,
+                                          _corDoBotao(
+                                            categoria,
+                                            botoes[i],
+                                            modoDaltonismo,
+                                          ),
                                         ),
                                   );
                                 },
@@ -1394,6 +1416,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           if (_textoFalado.isNotEmpty)
             IconButton(
               onPressed: _limparTexto,
+              tooltip: 'Limpar',
               icon: Icon(Icons.clear, color: Colors.grey[600]),
             ),
         ],
@@ -1458,15 +1481,29 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildBotaoComunicacao(BotaoAAC btn, Orientation orientation) {
+  // Nas categorias fixas, todo botão usa a cor da paleta ativa. Nas
+  // personalizadas, usa a própria cor, adaptada no modo daltonismo.
+  Color _corDoBotao(String categoria, BotaoAAC btn, bool modoDaltonismo) {
+    if (categoriasFixas.contains(categoria)) {
+      return corDasCategorias[categoria] ?? btn.color;
+    }
+    return modoDaltonismo ? PaletaAcessivel.paraDaltonismo(btn.color) : btn.color;
+  }
+
+  Widget _buildBotaoComunicacao(
+    BotaoAAC btn,
+    Orientation orientation,
+    Color cor,
+  ) {
     final double cardMaxHeight =
         orientation == Orientation.portrait ? 150 : 120;
+    final corConteudo = PaletaAcessivel.textoSobre(cor);
 
     return SizedBox(
       height: cardMaxHeight,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: btn.color,
+          backgroundColor: cor,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -1477,34 +1514,43 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // IMAGEM OU ÍCONE COM ALTURA LIMITADA
-            SizedBox(
-              height: orientation == Orientation.portrait ? 60 : 45,
-              child:
-                  btn.imagePath != null
-                      ? _buildImagemBotao(btn.imagePath!)
-                      : Icon(
-                        btn.icon ?? Icons.help_outline,
-                        size: orientation == Orientation.portrait ? 34 : 28,
-                        color: Colors.black87,
-                      ),
+            // IMAGEM OU ÍCONE: encolhe em botões pequenos, em vez de cortar
+            Flexible(
+              flex: 3,
+              child: SizedBox(
+                height: orientation == Orientation.portrait ? 60 : 45,
+                child:
+                    btn.imagePath != null
+                        ? _buildImagemBotao(btn.imagePath!)
+                        : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Icon(
+                            btn.icon ?? Icons.help_outline,
+                            size: orientation == Orientation.portrait ? 34 : 28,
+                            color: corConteudo,
+                          ),
+                        ),
+              ),
             ),
 
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
 
-            // TEXTO LIMITADO
-            SizedBox(
-              height: orientation == Orientation.portrait ? 40 : 28,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  btn.label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: orientation == Orientation.portrait ? 18 : 14,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
+            // TEXTO: também encolhe junto com o botão
+            Flexible(
+              flex: 2,
+              child: SizedBox(
+                height: orientation == Orientation.portrait ? 40 : 28,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    btn.label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: orientation == Orientation.portrait ? 18 : 14,
+                      fontWeight: FontWeight.w600,
+                      color: corConteudo,
+                    ),
                   ),
                 ),
               ),

@@ -145,14 +145,38 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   String? validateEmail(String? value) {
-    if (value == null || value.isEmpty) {
+    // O login já remove espaços nas pontas, que o teclado do celular costuma
+    // acrescentar. A checagem é ampla: quem confirma o email é o Firebase.
+    final email = value?.trim() ?? '';
+    if (email.isEmpty) {
       return 'Informe o email';
     }
-    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-    if (!emailRegex.hasMatch(value)) {
+    final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$');
+    if (!emailRegex.hasMatch(email)) {
       return 'Informe um email válido';
     }
     return null;
+  }
+
+  Future<void> esqueciSenha() async {
+    final enviado = await showDialog<bool>(
+      context: context,
+      builder:
+          (_) => _DialogoRecuperarSenha(
+            emailInicial: email.text.trim(),
+            validarEmail: validateEmail,
+            enviar: context.read<AuthService>().resetarSenha,
+          ),
+    );
+
+    if (enviado == true && mounted) {
+      mostrarAviso(
+        context,
+        'Se houver uma conta com esse email, enviamos um link para criar '
+        'uma nova senha. Confira também a caixa de spam.',
+        tipo: TipoAviso.sucesso,
+      );
+    }
   }
 
   String? validatePassword(String? value) {
@@ -293,6 +317,10 @@ class _LoginPageState extends State<LoginPage> {
                                 labelText: 'Senha',
                                 prefixIcon: Icon(Icons.lock_outline),
                                 suffixIcon: IconButton(
+                                  tooltip:
+                                      _obscurePassword
+                                          ? 'Mostrar senha'
+                                          : 'Ocultar senha',
                                   icon: Icon(
                                     _obscurePassword
                                         ? Icons.visibility_outlined
@@ -335,6 +363,10 @@ class _LoginPageState extends State<LoginPage> {
                                   labelText: 'Confirme sua senha',
                                   prefixIcon: Icon(Icons.lock_outline),
                                   suffixIcon: IconButton(
+                                    tooltip:
+                                        _obscureConfirmPassword
+                                            ? 'Mostrar senha'
+                                            : 'Ocultar senha',
                                     icon: Icon(
                                       _obscureConfirmPassword
                                           ? Icons.visibility_outlined
@@ -427,6 +459,18 @@ class _LoginPageState extends State<LoginPage> {
                                         ),
                               ),
                             ),
+
+                            // Recuperar senha (apenas no login)
+                            if (isLogin) ...[
+                              const SizedBox(height: 8),
+                              TextButton(
+                                onPressed: isLoading ? null : esqueciSenha,
+                                style: TextButton.styleFrom(
+                                  foregroundColor: Colors.indigo[700],
+                                ),
+                                child: const Text('Esqueci minha senha'),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -469,6 +513,99 @@ class _LoginPageState extends State<LoginPage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+// Pede o email e envia o link. Devolve true se o envio foi aceito.
+class _DialogoRecuperarSenha extends StatefulWidget {
+  final String emailInicial;
+  final String? Function(String?) validarEmail;
+  final Future<String?> Function(String email) enviar;
+
+  const _DialogoRecuperarSenha({
+    required this.emailInicial,
+    required this.validarEmail,
+    required this.enviar,
+  });
+
+  @override
+  State<_DialogoRecuperarSenha> createState() => _DialogoRecuperarSenhaState();
+}
+
+class _DialogoRecuperarSenhaState extends State<_DialogoRecuperarSenha> {
+  late final TextEditingController _email = TextEditingController(
+    text: widget.emailInicial,
+  );
+  String? _erro;
+  bool _enviando = false;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  Future<void> _enviar() async {
+    final invalido = widget.validarEmail(_email.text);
+    if (invalido != null) {
+      setState(() => _erro = invalido);
+      return;
+    }
+
+    setState(() {
+      _erro = null;
+      _enviando = true;
+    });
+
+    final erro = await widget.enviar(_email.text.trim());
+    if (!mounted) return;
+
+    if (erro == null) {
+      Navigator.pop(context, true);
+    } else {
+      setState(() {
+        _erro = erro;
+        _enviando = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Recuperar senha'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Enviaremos um link para você criar uma nova senha.'),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _email,
+              enabled: !_enviando,
+              keyboardType: TextInputType.emailAddress,
+              decoration: InputDecoration(
+                labelText: 'Email',
+                errorText: _erro,
+                errorMaxLines: 2,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _enviando ? null : () => Navigator.pop(context, false),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: Colors.indigo),
+          onPressed: _enviando ? null : _enviar,
+          child: const Text('Enviar'),
+        ),
+      ],
     );
   }
 }

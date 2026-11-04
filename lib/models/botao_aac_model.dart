@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:projeto/utils/icones_app.dart';
 
 /// Classe que representa um botão de comunicação AAC com serialização
 ///
@@ -35,7 +36,10 @@ class BotaoAAC {
     return BotaoAAC(
       json['label'] as String,
       json['iconCodePoint'] != null
-          ? IconData(json['iconCodePoint'] as int, fontFamily: 'MaterialIcons')
+          ? IconesApp.porCodigo(
+            json['iconCodePoint'] as int,
+            padrao: Icons.star,
+          )
           : null,
       Color(json['colorValue'] as int),
       imagePath: json['imagePath'] as String?,

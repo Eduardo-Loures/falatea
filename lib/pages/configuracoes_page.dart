@@ -107,6 +107,15 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
             onTap: () => _confirmarSair(context, authService),
           ),
 
+          //Botão Excluir Conta
+          _buildBotaoAcao(
+            icon: Icons.delete_forever,
+            titulo: 'Excluir Conta',
+            subtitulo: 'Apagar a conta e os dados salvos',
+            cor: Colors.red,
+            onTap: () => _excluirConta(context, authService, perfilService),
+          ),
+
           const SizedBox(height: 32),
 
           //INFORMAÇÕES DO APP
@@ -523,6 +532,53 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
     );
   }
 
+  Future<void> _excluirConta(
+    BuildContext context,
+    AuthService authService,
+    PerfilService perfilService,
+  ) async {
+    final senha = await showDialog<String>(
+      context: context,
+      builder: (_) => const _DialogoExcluirConta(),
+    );
+    if (senha == null || !context.mounted) return;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (_) => const Center(
+            child: CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+            ),
+          ),
+    );
+
+    // A senha é conferida antes de apagar, para uma falha aqui não deixar a
+    // pessoa sem os dados e ainda com a conta.
+    String? erro = await authService.reautenticar(senha);
+
+    if (erro == null) {
+      try {
+        await perfilService.deletarTodosDadosUsuario();
+        erro = await authService.excluirUsuario();
+      } catch (e) {
+        debugPrint('Erro ao excluir dados: $e');
+        erro = 'Não foi possível apagar todos os dados. Tente novamente.';
+      }
+    }
+
+    if (!context.mounted) return;
+    Navigator.of(context).pop(); // Fecha loading
+
+    if (erro != null) {
+      mostrarAviso(context, erro, tipo: TipoAviso.erro);
+      return;
+    }
+
+    Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+  }
+
   Future<void> _confirmarSair(
     BuildContext context,
     AuthService authService,
@@ -574,5 +630,71 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
       }
       debugPrint('❌ Erro no logout: $e');
     }
+  }
+}
+
+// Pede a senha para confirmar a exclusão. Devolve a senha ou null se cancelar.
+class _DialogoExcluirConta extends StatefulWidget {
+  const _DialogoExcluirConta();
+
+  @override
+  State<_DialogoExcluirConta> createState() => _DialogoExcluirContaState();
+}
+
+class _DialogoExcluirContaState extends State<_DialogoExcluirConta> {
+  final _senha = TextEditingController();
+  String? _erro;
+
+  @override
+  void dispose() {
+    _senha.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Excluir conta'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Sua conta e todos os perfis, categorias e botões serão apagados. '
+              'Isso não pode ser desfeito.\n\n'
+              'Fotos e imagens já enviadas não são removidas automaticamente.',
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _senha,
+              obscureText: true,
+              decoration: InputDecoration(
+                labelText: 'Digite sua senha para confirmar',
+                errorText: _erro,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: Colors.red[700]),
+          onPressed: () {
+            if (_senha.text.isEmpty) {
+              setState(() => _erro = 'Digite sua senha');
+              return;
+            }
+            Navigator.pop(context, _senha.text);
+          },
+          child: const Text('Excluir'),
+        ),
+      ],
+    );
   }
 }

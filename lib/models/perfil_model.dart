@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:projeto/utils/icones_app.dart';
 
 /// Modelo de dados para Perfil de Aluno
 class Perfil {
@@ -37,9 +38,9 @@ class Perfil {
       nome: json['nome'] as String,
       foto: json['foto'] as String?,
       cor: Color(json['corValue'] as int),
-      icone: IconData(
+      icone: IconesApp.porCodigo(
         json['iconeCodePoint'] as int,
-        fontFamily: 'MaterialIcons',
+        padrao: Icons.person,
       ),
       dataCriacao: DateTime.parse(json['dataCriacao'] as String),
     );

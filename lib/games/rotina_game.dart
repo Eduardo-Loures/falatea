@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:projeto/services/tts_service.dart';
 import 'package:projeto/widgets/avisos.dart';
+import 'package:projeto/widgets/chave_dica.dart';
+import 'package:projeto/widgets/layout_jogo.dart';
 
 class RotinaGame extends StatefulWidget {
   const RotinaGame({super.key});
@@ -249,22 +251,10 @@ class _RotinaGameState extends State<RotinaGame>
             ),
           ),
 
-          Row(
-            children: [
-              Icon(Icons.lightbulb, color: Colors.amber[700], size: 28),
+          ChaveDica(
+            ativa: ajudaAtivada,
 
-              Switch(
-                value: ajudaAtivada,
-
-                activeThumbColor: Colors.amber,
-
-                onChanged: (value) {
-                  setState(() {
-                    ajudaAtivada = value;
-                  });
-                },
-              ),
-            ],
+            aoMudar: (value) => setState(() => ajudaAtivada = value),
           ),
         ],
 
@@ -277,196 +267,183 @@ class _RotinaGameState extends State<RotinaGame>
         ),
       ),
 
-      body: Padding(
-        padding: const EdgeInsets.all(16),
+      body: LayoutJogo(
+        cabecalho: Card(
+          elevation: 4,
 
-        child: Column(
-          children: [
-            Card(
-              elevation: 4,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
 
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(24),
-              ),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
 
-              child: Padding(
-                padding: const EdgeInsets.all(14),
+            child: Column(
+              children: [
+                Text(
+                  nomeRotina,
 
-                child: Column(
+                  textAlign: TextAlign.center,
+
+                  style: TextStyle(
+                    fontSize: 24,
+
+                    fontWeight: FontWeight.bold,
+
+                    color: Colors.indigo[700],
+                  ),
+                ),
+
+                const SizedBox(height: 4),
+
+                Text(
+                  'Coloque os passos na ordem',
+
+                  style: TextStyle(fontSize: 15, color: Colors.grey[700]),
+                ),
+
+                const SizedBox(height: 12),
+
+                // ESPAÇOS NUMERADOS
+                Row(
                   children: [
-                    Text(
-                      nomeRotina,
+                    for (int i = 0; i < passos.length; i++)
+                      Expanded(child: _buildEspaco(i)),
+                  ],
+                ),
 
-                      textAlign: TextAlign.center,
+                const SizedBox(height: 12),
 
-                      style: TextStyle(
-                        fontSize: 24,
+                SizedBox(
+                  width: double.infinity,
 
-                        fontWeight: FontWeight.bold,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.indigo,
 
-                        color: Colors.indigo[700],
+                      foregroundColor: Colors.white,
+
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
 
-                    const SizedBox(height: 4),
+                    onPressed: () => falar(nomeRotina),
 
-                    Text(
-                      'Coloque os passos na ordem',
+                    icon: const Icon(Icons.volume_up_rounded, size: 22),
 
-                      style: TextStyle(fontSize: 15, color: Colors.grey[700]),
+                    label: const Text(
+                      'Ouvir Rotina',
+
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
 
-                    const SizedBox(height: 12),
+        itemCount: cartoes.length,
 
-                    // ESPAÇOS NUMERADOS
-                    Row(
-                      children: [
-                        for (int i = 0; i < passos.length; i++)
-                          Expanded(child: _buildEspaco(i)),
-                      ],
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+
+          crossAxisSpacing: 12,
+
+          mainAxisSpacing: 12,
+
+          childAspectRatio: 1,
+        ),
+
+        itemBuilder: (context, index) {
+          final cartao = cartoes[index];
+
+          final bool ehProximo =
+              proximo != null && cartao['imagem'] == proximo['imagem'];
+
+          return AnimatedBuilder(
+            animation: _controller,
+
+            builder: (context, child) {
+              final brilho = ajudaAtivada && ehProximo;
+
+              return Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+
+                  boxShadow:
+                      brilho
+                          ? [
+                            BoxShadow(
+                              color: Colors.green.withValues(
+                                alpha: 0.2 + (_controller.value * 0.4),
+                              ),
+
+                              blurRadius: 10 + (_controller.value * 18),
+
+                              spreadRadius: 1 + (_controller.value * 4),
+                            ),
+                          ]
+                          : [],
+                ),
+
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+
+                    foregroundColor: Colors.black,
+
+                    elevation: 3,
+
+                    padding: const EdgeInsets.all(8),
+
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
                     ),
+                  ),
 
-                    const SizedBox(height: 12),
+                  onPressed: () => selecionarCartao(cartao),
 
-                    SizedBox(
-                      width: double.infinity,
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Image.asset(
+                          imagemDoPasso(cartao),
 
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.indigo,
-
-                          foregroundColor: Colors.white,
-
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
+                          fit: BoxFit.contain,
                         ),
+                      ),
 
-                        onPressed: () => falar(nomeRotina),
+                      const SizedBox(height: 6),
 
-                        icon: const Icon(Icons.volume_up_rounded, size: 22),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
 
-                        label: const Text(
-                          'Ouvir Rotina',
+                        child: Text(
+                          cartao['texto']!,
 
-                          style: TextStyle(
-                            fontSize: 15,
+                          textAlign: TextAlign.center,
+
+                          style: const TextStyle(
+                            fontSize: 16,
+
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            // CARTÕES FORA DE ORDEM
-            Expanded(
-              child: GridView.builder(
-                itemCount: cartoes.length,
-
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-
-                  crossAxisSpacing: 12,
-
-                  mainAxisSpacing: 12,
-
-                  childAspectRatio: 1,
-                ),
-
-                itemBuilder: (context, index) {
-                  final cartao = cartoes[index];
-
-                  final bool ehProximo =
-                      proximo != null && cartao['imagem'] == proximo['imagem'];
-
-                  return AnimatedBuilder(
-                    animation: _controller,
-
-                    builder: (context, child) {
-                      final brilho = ajudaAtivada && ehProximo;
-
-                      return Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(18),
-
-                          boxShadow:
-                              brilho
-                                  ? [
-                                    BoxShadow(
-                                      color: Colors.green.withValues(
-                                        alpha: 0.2 + (_controller.value * 0.4),
-                                      ),
-
-                                      blurRadius: 10 + (_controller.value * 18),
-
-                                      spreadRadius: 1 + (_controller.value * 4),
-                                    ),
-                                  ]
-                                  : [],
-                        ),
-
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-
-                            foregroundColor: Colors.black,
-
-                            elevation: 3,
-
-                            padding: const EdgeInsets.all(8),
-
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                          ),
-
-                          onPressed: () => selecionarCartao(cartao),
-
-                          child: Column(
-                            children: [
-                              Expanded(
-                                child: Image.asset(
-                                  imagemDoPasso(cartao),
-
-                                  fit: BoxFit.contain,
-                                ),
-                              ),
-
-                              const SizedBox(height: 6),
-
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-
-                                child: Text(
-                                  cartao['texto']!,
-
-                                  textAlign: TextAlign.center,
-
-                                  style: const TextStyle(
-                                    fontSize: 16,
-
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
+              );
+            },
+          );
+        },
       ),
     );
   }

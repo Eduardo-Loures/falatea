@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:provider/provider.dart';
 import 'package:projeto/services/tts_service.dart';
 import 'package:projeto/widgets/avisos.dart';
+import 'package:projeto/widgets/chave_dica.dart';
+import 'package:projeto/widgets/layout_jogo.dart';
 
 class EscolherPictogramaGame extends StatefulWidget {
   const EscolherPictogramaGame({super.key});
@@ -177,22 +179,10 @@ class _EscolherPictogramaGameState extends State<EscolherPictogramaGame>
             ),
           ),
 
-          Row(
-            children: [
-              Icon(Icons.lightbulb, color: Colors.amber[700], size: 28),
+          ChaveDica(
+            ativa: ajudaAtivada,
 
-              Switch(
-                value: ajudaAtivada,
-
-                activeThumbColor: Colors.amber,
-
-                onChanged: (value) {
-                  setState(() {
-                    ajudaAtivada = value;
-                  });
-                },
-              ),
-            ],
+            aoMudar: (value) => setState(() => ajudaAtivada = value),
           ),
         ],
 
@@ -205,183 +195,169 @@ class _EscolherPictogramaGameState extends State<EscolherPictogramaGame>
         ),
       ),
 
-      body: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      body: LayoutJogo(
+        cabecalho: Container(
+          width: double.infinity,
 
-        child: Column(
-          children: [
-            const SizedBox(height: 10),
+          padding: const EdgeInsets.all(20),
 
-            // IMAGEM REAL
-            Container(
-              width: double.infinity,
+          decoration: BoxDecoration(
+            color: Colors.white,
 
-              padding: const EdgeInsets.all(20),
+            borderRadius: BorderRadius.circular(20),
 
-              decoration: BoxDecoration(
-                color: Colors.white,
+            boxShadow: const [
+              BoxShadow(color: Colors.black12, blurRadius: 6),
+            ],
+          ),
 
-                borderRadius: BorderRadius.circular(20),
-
-                boxShadow: const [
-                  BoxShadow(color: Colors.black12, blurRadius: 6),
-                ],
+          child: Column(
+            children: [
+              const Text(
+                'Escolha o correto:',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.indigo,
+                ),
               ),
 
-              child: Column(
-                children: [
-                  const Text(
-                    'Escolha o correto:',
+              const SizedBox(height: 20),
+
+              SizedBox(
+                height: 150,
+
+                child: Image.asset(
+                  fasesEmbaralhadas[faseAtual]['imagemReal'],
+                  fit: BoxFit.contain,
+                ),
+              ),
+
+              const SizedBox(height: 18),
+
+              SizedBox(
+                width: double.infinity,
+
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.indigo,
+
+                    foregroundColor: Colors.white,
+
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+
+                  onPressed: falarPalavraAtual,
+
+                  icon: const Icon(Icons.volume_up_rounded, size: 22),
+
+                  label: const Text(
+                    'Ouvir Palavra',
+
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: Colors.indigo,
                     ),
                   ),
-
-                  const SizedBox(height: 20),
-
-                  SizedBox(
-                    height: 150,
-
-                    child: Image.asset(
-                      fasesEmbaralhadas[faseAtual]['imagemReal'],
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-
-                  const SizedBox(height: 18),
-
-                  SizedBox(
-                    width: double.infinity,
-
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.indigo,
-
-                        foregroundColor: Colors.white,
-
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-
-                      onPressed: falarPalavraAtual,
-
-                      icon: const Icon(Icons.volume_up_rounded, size: 22),
-
-                      label: const Text(
-                        'Ouvir Palavra',
-
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+            ],
+          ),
+        ),
 
-            const SizedBox(height: 12),
+        itemCount: pictogramas.length,
 
-            // PICTOGRAMAS
-            Expanded(
-              child: GridView.builder(
-                itemCount: pictogramas.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
 
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
+          crossAxisSpacing: 10,
+          mainAxisSpacing: 10,
 
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
+          childAspectRatio: 0.9,
+        ),
 
-                  childAspectRatio: 0.9,
+        itemBuilder: (context, index) {
+          final pictograma = pictogramas[index];
+
+          final bool ehCorreto = pictograma['texto'] == respostaCorreta;
+
+          return AnimatedBuilder(
+            animation: _controller,
+
+            builder: (context, child) {
+              final brilho = ajudaAtivada && ehCorreto;
+
+              return Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+
+                  boxShadow:
+                      brilho
+                          ? [
+                            BoxShadow(
+                              color: Colors.green.withValues(
+                                alpha: 0.2 + (_controller.value * 0.4),
+                              ),
+                              blurRadius: 10 + (_controller.value * 18),
+                              spreadRadius: 1 + (_controller.value * 4),
+                            ),
+                          ]
+                          : [],
                 ),
 
-                itemBuilder: (context, index) {
-                  final pictograma = pictogramas[index];
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
 
-                  final bool ehCorreto = pictograma['texto'] == respostaCorreta;
+                    foregroundColor: Colors.black,
 
-                  return AnimatedBuilder(
-                    animation: _controller,
+                    elevation: 3,
 
-                    builder: (context, child) {
-                      final brilho = ajudaAtivada && ehCorreto;
+                    padding: const EdgeInsets.all(6),
 
-                      return Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(18),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                  ),
 
-                          boxShadow:
-                              brilho
-                                  ? [
-                                    BoxShadow(
-                                      color: Colors.green.withValues(
-                                        alpha: 0.2 + (_controller.value * 0.4),
-                                      ),
-                                      blurRadius: 10 + (_controller.value * 18),
-                                      spreadRadius: 1 + (_controller.value * 4),
-                                    ),
-                                  ]
-                                  : [],
+                  onPressed: () {
+                    selecionarResposta(pictograma['texto']!);
+                  },
+
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Image.asset(
+                          pictograma['imagem']!,
+                          fit: BoxFit.contain,
                         ),
+                      ),
 
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
+                      const SizedBox(height: 6),
 
-                            foregroundColor: Colors.black,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
 
-                            elevation: 3,
-
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                          ),
-
-                          onPressed: () {
-                            selecionarResposta(pictograma['texto']!);
-                          },
-
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-
-                            children: [
-                              SizedBox(
-                                height: 70,
-
-                                child: Image.asset(
-                                  pictograma['imagem']!,
-                                  fit: BoxFit.contain,
-                                ),
-                              ),
-
-                              const SizedBox(height: 10),
-
-                              Text(
-                                pictograma['texto']!,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
+                        child: Text(
+                          pictograma['texto']!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }

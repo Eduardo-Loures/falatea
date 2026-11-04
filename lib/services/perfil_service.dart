@@ -8,8 +8,8 @@ import 'package:projeto/models/botao_aac_model.dart';
 
 /// Gerencia Perfis, Categorias e Botões do usuário (Firestore)
 class PerfilService extends ChangeNotifier {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseAuth _auth;
+  final FirebaseFirestore _db;
 
   List<Perfil> _perfis = [];
   Perfil? _perfilAtivo;
@@ -43,7 +43,10 @@ class PerfilService extends ChangeNotifier {
   CollectionReference<Map<String, dynamic>> _categoriasCol(String perfilId) =>
       _perfisCol.doc(perfilId).collection('categorias');
 
-  PerfilService() {
+  // auth e db só são informados nos testes
+  PerfilService({FirebaseAuth? auth, FirebaseFirestore? db})
+    : _auth = auth ?? FirebaseAuth.instance,
+      _db = db ?? FirebaseFirestore.instance {
     _inicializar();
 
     _auth.authStateChanges().listen((User? user) {
@@ -205,29 +208,43 @@ class PerfilService extends ChangeNotifier {
     debugPrint('Dados limpos da memória (mantidos no Firestore)');
   }
 
-  // DELETAR TODOS OS DADOS DO USUÁRIO (USE COM CUIDADO!)
-  Future<void> deletarTodosDadosUsuario() async {
-    if (_userUid == null) return;
-
-    try {
-      for (final perfil in _perfis) {
-        await _excluirPerfilDoFirestore(perfil.id);
-      }
-
-      await _usuarioDoc.delete();
-
-      _perfis = [];
-      _perfilAtivo = null;
-      _categoriasSalvas = {};
-      _botoesSalvos = {};
-      notifyListeners();
-
-      debugPrint(
-        'Todos os dados do usuário $_userUid deletados permanentemente',
-      );
-    } catch (e) {
-      debugPrint('Erro ao deletar dados: $e');
+  // O nome da categoria é o id do documento no Firestore, que tem restrições
+  static String? erroNoNomeCategoria(String nome) {
+    if (nome.contains('/')) {
+      return 'O nome não pode ter barra (/)';
     }
+    if (nome == '.' || nome == '..' || RegExp(r'^__.*__$').hasMatch(nome)) {
+      return 'Escolha outro nome para a categoria';
+    }
+    return null;
+  }
+
+  // DELETAR TODOS OS DADOS DO USUÁRIO (USE COM CUIDADO!)
+  // Lança exceção em caso de falha, para a tela não informar sucesso.
+  Future<void> deletarTodosDadosUsuario() async {
+    final uid = _userUid;
+    if (uid == null) return;
+
+    // Busca no banco: a lista em memória pode estar desatualizada
+    final perfisSnap = await _perfisCol.get();
+    for (final doc in perfisSnap.docs) {
+      await _excluirPerfilDoFirestore(doc.id);
+    }
+    await _usuarioDoc.delete();
+
+    // Remove também o que sobrou de versões antigas neste aparelho
+    final prefs = await SharedPreferences.getInstance();
+    final idsPerfis = perfisSnap.docs.map((doc) => doc.id);
+    final chaves = prefs.getKeys().where(
+      (chave) =>
+          chave.contains(uid) ||
+          idsPerfis.any((id) => chave == 'categorias_$id'),
+    );
+    for (final chave in chaves.toList()) {
+      await prefs.remove(chave);
+    }
+
+    limparDadosMemoria();
   }
 
   // CRIAR PERFIL
