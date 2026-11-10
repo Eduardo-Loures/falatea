@@ -66,20 +66,22 @@ class PaletaAcessivel {
 
   /// Cores padrão das categorias fixas
   static const Map<String, Color> categoriasFixasPadrao = {
-    'Ações': Colors.orange,
-    'Pessoas': Colors.blue,
-    'Objetos': Colors.teal,
-    'Emoções': Colors.lightGreen,
-    'Negação': Colors.red,
+    'Núcleo': Colors.amber,
+    'Pessoas': Colors.orange,
+    'Necessidades': Colors.green,
+    'Sentimentos': Colors.pink,
+    'Coisas e lugares': Colors.blue,
+    'Social': Colors.purple,
   };
 
   /// Cores das categorias fixas no modo daltonismo
   static const Map<String, Color> categoriasFixasDaltonismo = {
-    'Ações': Color(0xFFE69F00), // laranja
-    'Pessoas': Color(0xFF0072B2), // azul
-    'Objetos': Color(0xFF009E73), // verde-azulado
-    'Emoções': Color(0xFFF0E442), // amarelo
-    'Negação': Color(0xFFCC79A7), // roxo-avermelhado
+    'Núcleo': Color(0xFFF0E442), // amarelo
+    'Pessoas': Color(0xFFD55E00), // vermelho-alaranjado
+    'Necessidades': Color(0xFF785EF0), // roxo
+    'Sentimentos': Color(0xFFCC79A7), // roxo-avermelhado
+    'Coisas e lugares': Color(0xFF0072B2), // azul
+    'Social': Color(0xFF009E73), // verde-azulado
   };
 
   /// Cores dos seletores no modo daltonismo

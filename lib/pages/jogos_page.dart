@@ -3,6 +3,7 @@ import 'package:projeto/games/escolher_game.dart';
 import 'package:projeto/games/emocoes_game.dart';
 import 'package:projeto/games/cores_game.dart';
 import 'package:projeto/games/rotina_game.dart';
+import 'package:projeto/widgets/largura_maxima.dart';
 
 class JogosPage extends StatelessWidget {
   const JogosPage({super.key});
@@ -33,95 +34,97 @@ class JogosPage extends StatelessWidget {
       ),
 
       // Rola em telas pequenas e na horizontal, para todo jogo ficar alcançável
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+      body: LarguraMaxima(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
 
-        child: Column(
-          children: [
-            // JOGO 1
-            _buildJogoCard(
-              context: context,
+          child: Column(
+            children: [
+              // JOGO 1
+              _buildJogoCard(
+                context: context,
 
-              titulo: 'Qual é?',
+                titulo: 'Qual é?',
 
-              descricao: 'Associe imagens reais aos pictogramas.',
+                descricao: 'Associe imagens reais aos pictogramas.',
 
-              imagem: 'assets/jogos/escolher.png',
+                imagem: 'assets/jogos/escolher.png',
 
-              onTap: () {
-                Navigator.push(
-                  context,
+                onTap: () {
+                  Navigator.push(
+                    context,
 
-                  MaterialPageRoute(
-                    builder: (_) => const EscolherPictogramaGame(),
-                  ),
-                );
-              },
-            ),
+                    MaterialPageRoute(
+                      builder: (_) => const EscolherPictogramaGame(),
+                    ),
+                  );
+                },
+              ),
 
-            const SizedBox(height: 18),
+              const SizedBox(height: 18),
 
-            // JOGO 2
-            _buildJogoCard(
-              context: context,
+              // JOGO 2
+              _buildJogoCard(
+                context: context,
 
-              titulo: 'Emoções',
+                titulo: 'Emoções',
 
-              descricao: 'Aprenda a reconhecer emoções.',
+                descricao: 'Aprenda a reconhecer emoções.',
 
-              imagem: 'assets/jogos/emocoes.png',
+                imagem: 'assets/jogos/emocoes.png',
 
-              onTap: () {
-                Navigator.push(
-                  context,
+                onTap: () {
+                  Navigator.push(
+                    context,
 
-                  MaterialPageRoute(builder: (_) => const EmocoesGame()),
-                );
-              },
-            ),
+                    MaterialPageRoute(builder: (_) => const EmocoesGame()),
+                  );
+                },
+              ),
 
-            const SizedBox(height: 18),
+              const SizedBox(height: 18),
 
-            // JOGO 3
-            _buildJogoCard(
-              context: context,
+              // JOGO 3
+              _buildJogoCard(
+                context: context,
 
-              titulo: 'Cores',
+                titulo: 'Cores',
 
-              descricao: 'Associe cada cor ao seu nome.',
+                descricao: 'Associe cada cor ao seu nome.',
 
-              imagem: 'assets/jogos/cores.png',
+                imagem: 'assets/jogos/cores.png',
 
-              onTap: () {
-                Navigator.push(
-                  context,
+                onTap: () {
+                  Navigator.push(
+                    context,
 
-                  MaterialPageRoute(builder: (_) => const CoresGame()),
-                );
-              },
-            ),
+                    MaterialPageRoute(builder: (_) => const CoresGame()),
+                  );
+                },
+              ),
 
-            const SizedBox(height: 18),
+              const SizedBox(height: 18),
 
-            // JOGO 4
-            _buildJogoCard(
-              context: context,
+              // JOGO 4
+              _buildJogoCard(
+                context: context,
 
-              titulo: 'Minha Rotina',
+                titulo: 'Minha Rotina',
 
-              descricao: 'Coloque os passos do dia a dia na ordem.',
+                descricao: 'Coloque os passos do dia a dia na ordem.',
 
-              imagem: 'assets/jogos/rotina.png',
+                imagem: 'assets/jogos/rotina.png',
 
-              onTap: () {
-                Navigator.push(
-                  context,
+                onTap: () {
+                  Navigator.push(
+                    context,
 
-                  MaterialPageRoute(builder: (_) => const RotinaGame()),
-                );
-              },
-            ),
-          ],
+                    MaterialPageRoute(builder: (_) => const RotinaGame()),
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -34,89 +34,100 @@ class ModoPage extends StatelessWidget {
                 (context, constraints) => SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
 
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: constraints.maxHeight - 48,
-                    ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight - 48,
+                        maxWidth: 640,
+                      ),
 
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
 
-                      children: [
-                        // LOGO
-                        SizedBox(
-                          height: 320,
+                        children: [
+                          // LOGO
+                          SizedBox(
+                            height: (MediaQuery.sizeOf(context).height * 0.27)
+                                .clamp(140.0, 240.0),
 
-                          child: Image.asset(
-                            'assets/logo/falatea.png',
-                            fit: BoxFit.contain,
+                            child: Image.asset(
+                              'assets/logo/falatea.png',
+                              fit: BoxFit.contain,
+                              filterQuality: FilterQuality.medium,
+                              semanticLabel: 'Logo do FalaTEA',
+                            ),
                           ),
-                        ),
 
-                        const SizedBox(height: 0),
-                        const Text(
-                          'Escolha um modo',
+                          const SizedBox(height: 0),
+                          const Text(
+                            'Escolha um modo',
 
-                          style: TextStyle(fontSize: 18, color: Colors.white70),
-                        ),
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: Colors.white70,
+                            ),
+                          ),
 
-                        const SizedBox(height: 60),
+                          const SizedBox(height: 60),
 
-                        // BOTÃO AAC
-                        _buildModoButton(
-                          context: context,
+                          // BOTÃO AAC
+                          _buildModoButton(
+                            context: context,
 
-                          titulo: 'Comunicação',
+                            titulo: 'Comunicação',
 
-                          subtitulo: 'Utilize os botões AAC para comunicação.',
+                            subtitulo:
+                                'Utilize os botões AAC para comunicação.',
 
-                          imagem: 'assets/logo/comunicacao.png',
+                            imagem: 'assets/logo/comunicacao.png',
 
-                          onTap: () async {
-                            final perfilService = context.read<PerfilService>();
+                            onTap: () async {
+                              final perfilService =
+                                  context.read<PerfilService>();
 
-                            await perfilService.carregarDadosUsuario();
+                              await perfilService.carregarDadosUsuario();
 
-                            if (perfilService.temPerfis) {
+                              if (perfilService.temPerfis) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const HomePage(),
+                                  ),
+                                );
+                              } else {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const SelecaoPerfilPage(),
+                                  ),
+                                );
+                              }
+                            },
+                          ),
+
+                          const SizedBox(height: 25),
+
+                          // BOTÃO GAME
+                          _buildModoButton(
+                            context: context,
+
+                            titulo: 'Jogos',
+
+                            subtitulo: 'Evolua relacionando imagens.',
+
+                            imagem: 'assets/logo/jogos.png',
+
+                            onTap: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => const HomePage(),
+                                  builder: (_) => const JogosPage(),
                                 ),
                               );
-                            } else {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const SelecaoPerfilPage(),
-                                ),
-                              );
-                            }
-                          },
-                        ),
-
-                        const SizedBox(height: 25),
-
-                        // BOTÃO GAME
-                        _buildModoButton(
-                          context: context,
-
-                          titulo: 'Jogos',
-
-                          subtitulo: 'Evolua relacionando imagens.',
-
-                          imagem: 'assets/logo/jogos.png',
-
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const JogosPage(),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

@@ -5,6 +5,7 @@ import 'package:projeto/pages/configuracoes_page.dart';
 import 'package:projeto/pages/home_page.dart';
 import 'package:projeto/pages/perfis_page.dart';
 import 'package:projeto/services/perfil_service.dart';
+import 'package:projeto/widgets/largura_maxima.dart';
 import 'package:provider/provider.dart';
 
 /// Tela intermediária para selecionar qual perfil usar
@@ -132,9 +133,6 @@ class SelecaoPerfilPage extends StatelessWidget {
   }
 
   Widget _buildGridPerfis(BuildContext context, PerfilService perfilService) {
-    final orientation = MediaQuery.of(context).orientation;
-    final crossAxisCount = orientation == Orientation.portrait ? 2 : 3;
-
     return Column(
       children: [
         // Header com informações
@@ -163,21 +161,30 @@ class SelecaoPerfilPage extends StatelessWidget {
 
         // Grid de perfis
         Expanded(
-          child: GridView.builder(
-            padding: const EdgeInsets.all(16),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: crossAxisCount,
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 16,
-              childAspectRatio: 0.8,
-            ),
-            itemCount: perfilService.perfis.length,
-            itemBuilder: (context, index) {
-              final perfil = perfilService.perfis[index];
-              final isAtivo = perfilService.perfilAtivo?.id == perfil.id;
+          // Em tablet os cartões mantêm um tamanho de celular e centralizam
+          child: LarguraMaxima(
+            largura: 900,
+            child: GridView.builder(
+              padding: const EdgeInsets.all(16),
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 260,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16,
+                childAspectRatio: 0.8,
+              ),
+              itemCount: perfilService.perfis.length,
+              itemBuilder: (context, index) {
+                final perfil = perfilService.perfis[index];
+                final isAtivo = perfilService.perfilAtivo?.id == perfil.id;
 
-              return _buildPerfilCard(context, perfil, isAtivo, perfilService);
-            },
+                return _buildPerfilCard(
+                  context,
+                  perfil,
+                  isAtivo,
+                  perfilService,
+                );
+              },
+            ),
           ),
         ),
       ],

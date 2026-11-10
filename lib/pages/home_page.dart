@@ -25,11 +25,12 @@ class HomePage extends StatefulWidget {
 
 class HomePageStateStatic {
   static const categoriasFixas = {
-    'Ações',
+    'Núcleo',
     'Pessoas',
-    'Objetos',
-    'Emoções',
-    'Negação',
+    'Necessidades',
+    'Sentimentos',
+    'Coisas e lugares',
+    'Social',
   };
 }
 
@@ -43,25 +44,48 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   //Categorias Fixas
   final Set<String> categoriasFixas = {
-    'Ações',
+    'Núcleo',
     'Pessoas',
-    'Objetos',
-    'Emoções',
-    'Negação',
+    'Necessidades',
+    'Sentimentos',
+    'Coisas e lugares',
+    'Social',
   };
 
   //Cores Categorias
   final Map<String, Color> corDasCategorias = {
-    'Ações': Colors.orange,
-    'Pessoas': Colors.blue,
-    'Objetos': Colors.teal,
-    'Emoções': Colors.lightGreen,
-    'Negação': Colors.red,
+    'Núcleo': Colors.amber,
+    'Pessoas': Colors.orange,
+    'Necessidades': Colors.green,
+    'Sentimentos': Colors.pink,
+    'Coisas e lugares': Colors.blue,
+    'Social': Colors.purple,
   };
 
   // DADOS DAS CATEGORIAS E BOTÕES PREDEFINIDOS
   final LinkedHashMap<String, List<BotaoAAC>> categorias =
       LinkedHashMap<String, List<BotaoAAC>>();
+
+  // Categorias fixas da versão anterior e a categoria que as substituiu.
+  // Perfis antigos guardam botões personalizados com esses nomes.
+  static const Map<String, String> _categoriasAntigas = {
+    'Ações': 'Necessidades',
+    'Objetos': 'Coisas e lugares',
+    'Emoções': 'Sentimentos',
+    'Negação': 'Núcleo',
+  };
+
+  // Botão fixo (predefinido): cor da categoria e figura (caminho completo,
+  // para a varredura de assets dos testes encontrar o arquivo)
+  BotaoAAC _botaoFixo(String label, String imagem, String categoria) {
+    return BotaoAAC(
+      label,
+      null,
+      corDasCategorias[categoria]!,
+      isFixo: true,
+      imagePath: imagem,
+    );
+  }
 
   @override
   void initState() {
@@ -74,155 +98,59 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
     // Inicializa as categorias em ordem fixa
     categorias.addAll({
-      'Ações': [
-        BotaoAAC(
-          'quero',
-          null,
-          corDasCategorias['Ações']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/quero.png',
-        ),
-        BotaoAAC(
-          'comer',
-          null,
-          corDasCategorias['Ações']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/comer.png',
-        ),
-        BotaoAAC(
-          'beber',
-          null,
-          corDasCategorias['Ações']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/beber.png',
-        ),
-        BotaoAAC(
-          'dormir',
-          null,
-          corDasCategorias['Ações']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/dormir.png',
-        ),
-        BotaoAAC(
-          'ir',
-          null,
-          corDasCategorias['Ações']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/ir.png',
-        ),
+      'Núcleo': [
+        _botaoFixo('Eu', 'assets/imagens/eu.png', 'Núcleo'),
+        _botaoFixo('você', 'assets/imagens/voce.png', 'Núcleo'),
+        _botaoFixo('quero', 'assets/imagens/quero.png', 'Núcleo'),
+        _botaoFixo('mais', 'assets/imagens/mais.png', 'Núcleo'),
+        _botaoFixo('não', 'assets/imagens/nao.png', 'Núcleo'),
+        _botaoFixo('sim', 'assets/imagens/sim.png', 'Núcleo'),
+        _botaoFixo('ajuda', 'assets/imagens/ajuda.png', 'Núcleo'),
+        _botaoFixo('parar', 'assets/imagens/pare.png', 'Núcleo'),
+        _botaoFixo('acabou', 'assets/imagens/acabou.png', 'Núcleo'),
+        _botaoFixo('gosto', 'assets/imagens/gosto.png', 'Núcleo'),
+        _botaoFixo('isso', 'assets/imagens/isso.png', 'Núcleo'),
+        _botaoFixo('ir', 'assets/imagens/ir.png', 'Núcleo'),
       ],
       'Pessoas': [
-        BotaoAAC(
-          'Eu',
-          null,
-          corDasCategorias['Pessoas']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/eu.png',
-        ),
-        BotaoAAC(
-          'você',
-          null,
-          corDasCategorias['Pessoas']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/voce.png',
-        ),
-        BotaoAAC(
-          'mamãe',
-          null,
-          corDasCategorias['Pessoas']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/mamae.png',
-        ),
-        BotaoAAC(
-          'papai',
-          null,
-          corDasCategorias['Pessoas']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/papai.png',
-        ),
+        _botaoFixo('mamãe', 'assets/imagens/mamae.png', 'Pessoas'),
+        _botaoFixo('papai', 'assets/imagens/papai.png', 'Pessoas'),
+        _botaoFixo('vovó', 'assets/imagens/vovo.png', 'Pessoas'),
+        _botaoFixo('professor', 'assets/imagens/professor.png', 'Pessoas'),
+        _botaoFixo('amigo', 'assets/imagens/amigo.png', 'Pessoas'),
       ],
-      'Objetos': [
-        BotaoAAC(
-          'água',
-          null,
-          corDasCategorias['Objetos']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/agua.png',
-        ),
-        BotaoAAC(
-          'leite',
-          null,
-          corDasCategorias['Objetos']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/leite.png',
-        ),
-        BotaoAAC(
+      'Necessidades': [
+        _botaoFixo('comer', 'assets/imagens/comer.png', 'Necessidades'),
+        _botaoFixo('beber', 'assets/imagens/beber.png', 'Necessidades'),
+        _botaoFixo('dormir', 'assets/imagens/dormir.png', 'Necessidades'),
+        _botaoFixo('banheiro', 'assets/imagens/banheiro.png', 'Necessidades'),
+        _botaoFixo('dor', 'assets/imagens/dor.png', 'Necessidades'),
+        _botaoFixo('cansado', 'assets/imagens/cansado.png', 'Necessidades'),
+      ],
+      'Sentimentos': [
+        _botaoFixo('feliz', 'assets/imagens/feliz.png', 'Sentimentos'),
+        _botaoFixo('triste', 'assets/imagens/triste.png', 'Sentimentos'),
+        _botaoFixo('com raiva', 'assets/imagens/nervoso.png', 'Sentimentos'),
+        _botaoFixo('com medo', 'assets/imagens/medo.png', 'Sentimentos'),
+      ],
+      'Coisas e lugares': [
+        _botaoFixo('água', 'assets/imagens/agua.png', 'Coisas e lugares'),
+        _botaoFixo('leite', 'assets/imagens/leite.png', 'Coisas e lugares'),
+        _botaoFixo(
           'brinquedo',
-          null,
-          corDasCategorias['Objetos']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/brinquedo.png',
+          'assets/imagens/brinquedo.png',
+          'Coisas e lugares',
         ),
-        BotaoAAC(
-          'bola',
-          null,
-          corDasCategorias['Objetos']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/bola.png',
-        ),
+        _botaoFixo('bola', 'assets/imagens/bola.png', 'Coisas e lugares'),
+        _botaoFixo('casa', 'assets/imagens/casa.png', 'Coisas e lugares'),
+        _botaoFixo('escola', 'assets/imagens/escola.png', 'Coisas e lugares'),
       ],
-      'Emoções': [
-        BotaoAAC(
-          'feliz',
-          null,
-          corDasCategorias['Emoções']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/feliz.png',
-        ),
-        BotaoAAC(
-          'triste',
-          null,
-          corDasCategorias['Emoções']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/triste.png',
-        ),
-        BotaoAAC(
-          'nervoso',
-          null,
-          corDasCategorias['Emoções']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/nervoso.png',
-        ),
-        BotaoAAC(
-          'ansioso',
-          null,
-          corDasCategorias['Emoções']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/ansioso.png',
-        ),
-      ],
-      'Negação': [
-        BotaoAAC(
-          'não',
-          null,
-          corDasCategorias['Negação']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/nao.png',
-        ),
-        BotaoAAC(
-          'pare',
-          null,
-          corDasCategorias['Negação']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/pare.png',
-        ),
-        BotaoAAC(
-          'acabou',
-          null,
-          corDasCategorias['Negação']!,
-          isFixo: true,
-          imagePath: 'assets/imagens/acabou.png',
-        ),
+      'Social': [
+        _botaoFixo('oi', 'assets/imagens/oi.png', 'Social'),
+        _botaoFixo('tchau', 'assets/imagens/tchau.png', 'Social'),
+        _botaoFixo('obrigado', 'assets/imagens/obrigado.png', 'Social'),
+        _botaoFixo('por favor', 'assets/imagens/porfavor.png', 'Social'),
+        _botaoFixo('desculpa', 'assets/imagens/desculpa.png', 'Social'),
       ],
     });
 
@@ -343,6 +271,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       }
 
       coresSalvas.forEach((nome, cor) {
+        // Categorias fixas antigas foram substituídas: não recriar vazias
+        if (_categoriasAntigas.containsKey(nome)) return;
         if (!categorias.containsKey(nome)) {
           categorias[nome] = [];
         }
@@ -361,10 +291,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       });
 
       botoesPersonalizados.forEach((categoria, botoes) {
-        if (categorias.containsKey(categoria)) {
+        // Botões criados nas categorias antigas passam para a nova equivalente
+        final destino = _categoriasAntigas[categoria] ?? categoria;
+        if (categorias.containsKey(destino)) {
           final botoesNaoFixos =
               botoes.where((botao) => !botao.isFixo).toList();
-          categorias[categoria]!.addAll(botoesNaoFixos);
+          categorias[destino]!.addAll(botoesNaoFixos);
         }
       });
 
@@ -390,6 +322,22 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     });
   }
 
+  // PROPORÇÕES DA GRADE
+  // Em tablet a grade segue o modelo de comunicação: muitas colunas e botões
+  // quase quadrados, com a figura ocupando a maior parte do botão.
+  bool _ehTablet(BuildContext context) =>
+      MediaQuery.sizeOf(context).shortestSide >= 600;
+
+  int _colunas(double largura, Orientation orientation, bool tablet) {
+    if (tablet) return (largura / 150).floor().clamp(5, 10);
+    return orientation == Orientation.portrait ? 3 : 5;
+  }
+
+  double _proporcao(Orientation orientation, bool tablet) {
+    if (tablet) return 0.95;
+    return orientation == Orientation.portrait ? 1.0 : 1.4;
+  }
+
   // NAVEGAÇÃO E SCROLL
   void _scrollToCategory(int index) {
     // SE A ÁRVORE AINDA NÃO EXISTE = NÃO ROLE NADA
@@ -400,8 +348,28 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       try {
+        // Tablet: blocos lado a lado, rola até o bloco da categoria
+        if (_ehTablet(context)) {
+          final alvo =
+              _categoryKeys[categorias.keys.elementAt(index)]?.currentContext;
+          if (alvo != null) {
+            Scrollable.ensureVisible(
+              alvo,
+              duration: const Duration(milliseconds: 400),
+              curve: Curves.easeInOut,
+              alignment: 0.0,
+            );
+          }
+          return;
+        }
+
         final orientation = MediaQuery.of(context).orientation;
-        final crossAxisCount = orientation == Orientation.portrait ? 3 : 5;
+        final tablet = _ehTablet(context);
+        final crossAxisCount = _colunas(
+          MediaQuery.of(context).size.width - 16,
+          orientation,
+          tablet,
+        );
 
         double offset = 0;
 
@@ -413,8 +381,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           // Calcula quantas linhas essa categoria ocupa
           final linhas = (numBotoes / crossAxisCount).ceil();
 
-          final childAspectRatio =
-              orientation == Orientation.portrait ? 1.0 : 1.4;
+          final childAspectRatio = _proporcao(orientation, tablet);
           final itemHeight =
               (MediaQuery.of(context).size.width - 16) /
               crossAxisCount /
@@ -662,7 +629,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       return;
                     }
 
-                    final nomeInvalido = PerfilService.erroNoNomeCategoria(nome);
+                    final nomeInvalido = PerfilService.erroNoNomeCategoria(
+                      nome,
+                    );
                     if (nomeInvalido != null) {
                       setDialogState(() => erroNome = nomeInvalido);
                       return;
@@ -1100,7 +1069,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     _sincronizarTabController();
 
-    final modoDaltonismo = context.watch<AcessibilidadeService>().modoDaltonismo;
+    final modoDaltonismo =
+        context.watch<AcessibilidadeService>().modoDaltonismo;
 
     _currentOrientation = MediaQuery.of(context).orientation;
 
@@ -1315,8 +1285,18 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           body: LayoutBuilder(
             builder: (context, constraints) {
               final orientation = MediaQuery.of(context).orientation;
-              final crossAxisCount =
-                  orientation == Orientation.portrait ? 3 : 5;
+              final tablet = _ehTablet(context);
+
+              // Tablet: categorias lado a lado, em vez de uma por linha
+              if (tablet) {
+                return _buildCategoriasTablet(orientation, modoDaltonismo);
+              }
+
+              final crossAxisCount = _colunas(
+                constraints.maxWidth - 16,
+                orientation,
+                tablet,
+              );
 
               return ListView.builder(
                 controller: _scrollController,
@@ -1351,13 +1331,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                     gridDelegate:
                                         SliverGridDelegateWithFixedCrossAxisCount(
                                           crossAxisCount: crossAxisCount,
-                                          childAspectRatio:
-                                              orientation ==
-                                                      Orientation.portrait
-                                                  ? 1.0
-                                                  : 1.4,
-                                          crossAxisSpacing: 10,
-                                          mainAxisSpacing: 10,
+                                          childAspectRatio: _proporcao(
+                                            orientation,
+                                            tablet,
+                                          ),
+                                          crossAxisSpacing: tablet ? 8 : 10,
+                                          mainAxisSpacing: tablet ? 8 : 10,
                                         ),
                                     itemCount: botoes.length,
                                     shrinkWrap: true,
@@ -1372,6 +1351,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                             botoes[i],
                                             modoDaltonismo,
                                           ),
+                                          tablet: tablet,
                                         ),
                                   );
                                 },
@@ -1451,7 +1431,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   // Imagem do botão: asset, URL ou arquivo local
   Widget _buildImagemBotao(String imagePath) {
     if (imagePath.startsWith('assets/')) {
-      return Image.asset(imagePath, fit: BoxFit.contain);
+      // Se a figura ainda não foi adicionada, o botão segue funcionando
+      return Image.asset(
+        imagePath,
+        fit: BoxFit.contain,
+        errorBuilder:
+            (context, error, stack) =>
+                const Icon(Icons.image_not_supported_outlined, size: 40),
+      );
     }
     if (imagePath.startsWith('http')) {
       return Image.network(
@@ -1487,17 +1474,316 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     if (categoriasFixas.contains(categoria)) {
       return corDasCategorias[categoria] ?? btn.color;
     }
-    return modoDaltonismo ? PaletaAcessivel.paraDaltonismo(btn.color) : btn.color;
+    return modoDaltonismo
+        ? PaletaAcessivel.paraDaltonismo(btn.color)
+        : btn.color;
+  }
+
+  static const double _larguraBotaoTablet = 150;
+  static const double _espacoTablet = 8;
+
+  static const double _paddingBloco = 10;
+  static const double _bordaBloco = 1.5;
+  static const double _espacoBlocos = 12;
+  static const double _larguraMinTablet = 120;
+  static const double _larguraMaxTablet = 200;
+  static const double _pesoAltura = 400;
+
+  // Tablet: cada categoria é um bloco colorido, e os blocos são distribuídos
+  // em linhas que fecham a largura da tela. Todos os blocos tentam ter a mesma
+  // altura (2 linhas de botões) e o programa escolhe quais ficam juntos em
+  // cada linha, para os botões crescerem pouco e não sobrar espaço.
+  Widget _buildCategoriasTablet(Orientation orientation, bool modoDaltonismo) {
+    return SingleChildScrollView(
+      controller: _scrollController,
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        children: [
+          _buildBarraFala(orientation),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final entradas = categorias.entries.toList();
+                final linhas = _distribuirBlocos(
+                  box.maxWidth,
+                  entradas.map((e) => e.value.length).toList(),
+                );
+
+                return Column(
+                  children: [
+                    for (final linha in linhas)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: _espacoBlocos),
+                        child: IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (
+                                var j = 0;
+                                j < linha.indices.length;
+                                j++
+                              ) ...[
+                                if (j > 0) const SizedBox(width: _espacoBlocos),
+                                SizedBox(
+                                  width: linha.larguraBloco(j),
+                                  child: KeyedSubtree(
+                                    key: _categoryKeys.putIfAbsent(
+                                      entradas[linha.indices[j]].key,
+                                      () => GlobalKey(),
+                                    ),
+                                    child: _buildBlocoCategoria(
+                                      entradas[linha.indices[j]].key,
+                                      entradas[linha.indices[j]].value,
+                                      modoDaltonismo,
+                                      linha.larguraCelula,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Decide quantas colunas cada bloco usa e quais blocos dividem a mesma linha.
+  // Tenta blocos de 2 linhas de botões e, se a tela for estreita, de mais
+  // linhas (blocos mais estreitos e altos).
+  List<_LinhaBlocos> _distribuirBlocos(double largura, List<int> contagens) {
+    // Compara várias alturas de bloco e fica com a que menos desperdiça espaço
+    _PlanoBlocos? melhor;
+    for (final linhasDeBotoes in const [2, 3, 4, 6, 8, 12]) {
+      final plano = _planejarLinhas(largura, contagens, linhasDeBotoes);
+      if (plano != null && (melhor == null || plano.custo < melhor.custo)) {
+        melhor = plano;
+      }
+    }
+    if (melhor != null) return melhor.linhas;
+
+    // Tela muito estreita: um bloco por linha
+    return [
+      for (var i = 0; i < contagens.length; i++)
+        _LinhaBlocos([i], [3], _larguraMinTablet, _paddingBloco),
+    ];
+  }
+
+  _PlanoBlocos? _planejarLinhas(
+    double largura,
+    List<int> contagens,
+    int linhasDeBotoes,
+  ) {
+    const alvo = _larguraBotaoTablet;
+    final maxColunas =
+        ((largura - 2 * _paddingBloco + _espacoTablet) /
+                (_larguraMinTablet + _espacoTablet))
+            .floor();
+    if (maxColunas < 2) return null;
+
+    final colunas = [
+      for (final n in contagens)
+        (n / linhasDeBotoes).ceil().clamp(2, maxColunas),
+    ];
+
+    // Linhas de botões que cada bloco ocupa com essas colunas
+    final alturas = [
+      for (var k = 0; k < contagens.length; k++)
+        contagens[k] == 0 ? 1 : (contagens[k] / colunas[k]).ceil(),
+    ];
+
+    final total = contagens.length;
+    final custo = List<double>.filled(total + 1, double.infinity);
+    final proximo = List<int>.filled(total + 1, -1);
+    custo[total] = 0;
+
+    for (var i = total - 1; i >= 0; i--) {
+      var somaColunas = 0;
+      for (var j = i; j < total; j++) {
+        somaColunas += colunas[j];
+        final blocos = j - i + 1;
+        final fixo =
+            blocos * 2 * _paddingBloco +
+            (blocos - 1) * _espacoBlocos +
+            (somaColunas - blocos) * _espacoTablet;
+        final w = (largura - fixo) / somaColunas;
+        if (w < _larguraMinTablet) break;
+
+        // Penaliza o desvio do tamanho ideal; passar do máximo custa mais,
+        // porque a linha ficaria com espaço sobrando.
+        final desvio = w - alvo;
+        var c =
+            w > _larguraMaxTablet
+                ? desvio * desvio + (w - _larguraMaxTablet) * 100
+                : desvio * desvio;
+
+        // Blocos vizinhos de alturas diferentes deixam vazio dentro da caixa
+        var maiorAltura = 0;
+        for (var k = i; k <= j; k++) {
+          if (alturas[k] > maiorAltura) maiorAltura = alturas[k];
+        }
+        for (var k = i; k <= j; k++) {
+          c += _pesoAltura * (maiorAltura - alturas[k]) * colunas[k];
+        }
+
+        if (custo[j + 1] + c < custo[i]) {
+          custo[i] = custo[j + 1] + c;
+          proximo[i] = j + 1;
+        }
+      }
+    }
+
+    if (custo[0].isInfinite) return null;
+
+    final linhas = <_LinhaBlocos>[];
+    var i = 0;
+    while (i < total) {
+      final j = proximo[i];
+      final indices = [for (var k = i; k < j; k++) k];
+      final cols = [for (var k = i; k < j; k++) colunas[k]];
+      final somaColunas = cols.fold<int>(0, (a, b) => a + b);
+      final blocos = indices.length;
+      final fixo =
+          blocos * 2 * _paddingBloco +
+          (blocos - 1) * _espacoBlocos +
+          (somaColunas - blocos) * _espacoTablet;
+      final w = ((largura - fixo) / somaColunas).clamp(
+        _larguraMinTablet,
+        _larguraMaxTablet,
+      );
+      linhas.add(_LinhaBlocos(indices, cols, w.toDouble(), _paddingBloco));
+      i = j;
+    }
+    return _PlanoBlocos(custo[0], linhas);
+  }
+
+  Widget _buildBlocoCategoria(
+    String categoria,
+    List<BotaoAAC> botoes,
+    bool modoDaltonismo,
+    double larguraCelula,
+  ) {
+    final corBloco =
+        botoes.isEmpty
+            ? Colors.indigo
+            : _corDoBotao(categoria, botoes.first, modoDaltonismo);
+    final altura = larguraCelula / _proporcao(Orientation.landscape, true);
+
+    return Container(
+      // O contorno também ocupa espaço: o total (folga + contorno) é
+      // _paddingBloco, que é o valor usado no cálculo das larguras
+      padding: const EdgeInsets.all(_paddingBloco - _bordaBloco),
+      decoration: BoxDecoration(
+        color: corBloco.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: corBloco.withValues(alpha: 0.45),
+          width: _bordaBloco,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(
+              categoria,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+          ),
+          if (botoes.isEmpty)
+            const Text(
+              'Ainda não há botões.\nToque no + para adicionar.',
+              style: TextStyle(fontSize: 15),
+            )
+          else
+            Wrap(
+              spacing: _espacoTablet,
+              runSpacing: _espacoTablet,
+              children: [
+                for (final botao in botoes)
+                  SizedBox(
+                    // Folga mínima para o arredondamento não quebrar a linha
+                    width: larguraCelula - 0.05,
+                    height: altura,
+                    child: _buildBotaoTablet(
+                      botao,
+                      _corDoBotao(categoria, botao, modoDaltonismo),
+                      PaletaAcessivel.textoSobre(
+                        _corDoBotao(categoria, botao, modoDaltonismo),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  // Botão de tablet: a célula da grade define o tamanho. A figura ocupa quase
+  // todo o botão e o texto fica pequeno embaixo, como no modelo.
+  Widget _buildBotaoTablet(BotaoAAC btn, Color cor, Color corConteudo) {
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: cor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
+      ),
+      onPressed: () => falarPalavra(btn.label),
+      onLongPress: () => _mostrarDialogoExcluirBotao(btn),
+      child: Column(
+        children: [
+          Expanded(
+            child:
+                btn.imagePath != null
+                    ? _buildImagemBotao(btn.imagePath!)
+                    : FittedBox(
+                      fit: BoxFit.contain,
+                      child: Icon(
+                        btn.icon ?? Icons.help_outline,
+                        size: 80,
+                        color: corConteudo,
+                      ),
+                    ),
+          ),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              btn.label,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: corConteudo,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildBotaoComunicacao(
     BotaoAAC btn,
     Orientation orientation,
-    Color cor,
-  ) {
+    Color cor, {
+    bool tablet = false,
+  }) {
+    final corConteudo = PaletaAcessivel.textoSobre(cor);
+
+    if (tablet) return _buildBotaoTablet(btn, cor, corConteudo);
+
     final double cardMaxHeight =
         orientation == Orientation.portrait ? 150 : 120;
-    final corConteudo = PaletaAcessivel.textoSobre(cor);
 
     return SizedBox(
       height: cardMaxHeight,
@@ -1559,5 +1845,35 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         ),
       ),
     );
+  }
+}
+
+// Resultado do planejamento: as linhas e o custo (quanto menor, menos espaço
+// desperdiçado e mais perto do tamanho ideal de botão).
+class _PlanoBlocos {
+  final double custo;
+  final List<_LinhaBlocos> linhas;
+
+  const _PlanoBlocos(this.custo, this.linhas);
+}
+
+// Uma linha de blocos de categoria no tablet: quais blocos, quantas colunas de
+// botões cada um usa e a largura de cada botão.
+class _LinhaBlocos {
+  final List<int> indices;
+  final List<int> colunas;
+  final double larguraCelula;
+  final double padding;
+
+  const _LinhaBlocos(
+    this.indices,
+    this.colunas,
+    this.larguraCelula,
+    this.padding,
+  );
+
+  double larguraBloco(int posicao) {
+    final c = colunas[posicao];
+    return c * larguraCelula + (c - 1) * 8 + 2 * padding;
   }
 }

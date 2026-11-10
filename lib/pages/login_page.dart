@@ -219,295 +219,305 @@ class _LoginPageState extends State<LoginPage> {
           child: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Logo/Ícone do App
-                  SizedBox(
-                    height: 320,
-
-                    child: Image.asset(
-                      'assets/logo/falatea.png',
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                  const SizedBox(height: 0),
-
-                  // Card do formulário
-                  Card(
-                    elevation: 8,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: Form(
-                        key: formKey,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            // Título
-                            Text(
-                              titulo,
-                              style: TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.indigo[700],
-                                letterSpacing: -1.0,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              isLogin
-                                  ? 'Entre para continuar'
-                                  : 'Preencha seus dados',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                            const SizedBox(height: 18),
-
-                            // Campo Nome (apenas no registro)
-                            if (!isLogin) ...[
-                              TextFormField(
-                                controller: nome,
-                                decoration: InputDecoration(
-                                  labelText: 'Nome',
-                                  prefixIcon: Icon(Icons.person_outline),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  filled: true,
-                                  fillColor: Colors.grey[50],
-                                ),
-                                textCapitalization: TextCapitalization.words,
-                                keyboardType: TextInputType.name,
-                                textInputAction: TextInputAction.next,
-                                validator: validateNome,
-                                enabled: !isLoading,
-                              ),
-                              const SizedBox(height: 16),
-                            ],
-
-                            // Campo Email
-                            TextFormField(
-                              controller: email,
-                              decoration: InputDecoration(
-                                labelText: 'Email',
-                                prefixIcon: Icon(Icons.email_outlined),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                filled: true,
-                                fillColor: Colors.grey[50],
-                              ),
-                              keyboardType: TextInputType.emailAddress,
-                              textInputAction: TextInputAction.next,
-                              validator: validateEmail,
-                              enabled: !isLoading,
-                            ),
-                            const SizedBox(height: 16),
-
-                            // Campo Senha
-                            TextFormField(
-                              controller: senha,
-                              obscureText: _obscurePassword,
-                              decoration: InputDecoration(
-                                labelText: 'Senha',
-                                prefixIcon: Icon(Icons.lock_outline),
-                                suffixIcon: IconButton(
-                                  tooltip:
-                                      _obscurePassword
-                                          ? 'Mostrar senha'
-                                          : 'Ocultar senha',
-                                  icon: Icon(
-                                    _obscurePassword
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined,
-                                  ),
-                                  onPressed: () {
-                                    setState(() {
-                                      _obscurePassword = !_obscurePassword;
-                                    });
-                                  },
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                filled: true,
-                                fillColor: Colors.grey[50],
-                                helperText: 'Mínimo 6 caracteres',
-                              ),
-                              textInputAction:
-                                  isLogin
-                                      ? TextInputAction.done
-                                      : TextInputAction.next,
-                              validator: validatePassword,
-                              enabled: !isLoading,
-                              onFieldSubmitted: (_) {
-                                if (isLogin &&
-                                    formKey.currentState!.validate()) {
-                                  login();
-                                }
-                              },
-                            ),
-
-                            // Campo Confirmar Senha (apenas no registro)
-                            if (!isLogin) ...[
-                              const SizedBox(height: 16),
-                              TextFormField(
-                                controller: confirmarSenha,
-                                obscureText: _obscureConfirmPassword,
-                                decoration: InputDecoration(
-                                  labelText: 'Confirme sua senha',
-                                  prefixIcon: Icon(Icons.lock_outline),
-                                  suffixIcon: IconButton(
-                                    tooltip:
-                                        _obscureConfirmPassword
-                                            ? 'Mostrar senha'
-                                            : 'Ocultar senha',
-                                    icon: Icon(
-                                      _obscureConfirmPassword
-                                          ? Icons.visibility_outlined
-                                          : Icons.visibility_off_outlined,
-                                    ),
-                                    onPressed: () {
-                                      setState(() {
-                                        _obscureConfirmPassword =
-                                            !_obscureConfirmPassword;
-                                      });
-                                    },
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  filled: true,
-                                  fillColor: Colors.grey[50],
-                                ),
-                                textInputAction: TextInputAction.done,
-                                validator: validateConfirmPassword,
-                                enabled: !isLoading,
-                                onFieldSubmitted: (_) {
-                                  if (formKey.currentState!.validate()) {
-                                    registrar();
-                                  }
-                                },
-                              ),
-                            ],
-
-                            const SizedBox(height: 24),
-
-                            // Botão Principal
-                            SizedBox(
-                              width: double.infinity,
-                              height: 50,
-                              child: ElevatedButton(
-                                onPressed:
-                                    isLoading
-                                        ? null
-                                        : () {
-                                          if (formKey.currentState!
-                                              .validate()) {
-                                            if (isLogin) {
-                                              login();
-                                            } else {
-                                              registrar();
-                                            }
-                                          }
-                                        },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.indigo[700],
-                                  foregroundColor: Colors.white,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  elevation: 2,
-                                ),
-                                child:
-                                    isLoading
-                                        ? SizedBox(
-                                          height: 24,
-                                          width: 24,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2.5,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                                  Colors.white,
-                                                ),
-                                          ),
-                                        )
-                                        : Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            Icon(
-                                              isLogin
-                                                  ? Icons.login
-                                                  : Icons.person_add,
-                                              size: 20,
-                                            ),
-                                            const SizedBox(width: 8),
-                                            Text(
-                                              actionButton,
-                                              style: const TextStyle(
-                                                fontSize: 18,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                              ),
-                            ),
-
-                            // Recuperar senha (apenas no login)
-                            if (isLogin) ...[
-                              const SizedBox(height: 8),
-                              TextButton(
-                                onPressed: isLoading ? null : esqueciSenha,
-                                style: TextButton.styleFrom(
-                                  foregroundColor: Colors.indigo[700],
-                                ),
-                                child: const Text('Esqueci minha senha'),
-                              ),
-                            ],
-                          ],
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Logo/Ícone do App
+                      // Altura proporcional à tela: a logo não empurra o formulário
+                      // e o link de cadastro para fora da área visível.
+                      SizedBox(
+                        height: (MediaQuery.sizeOf(context).height * 0.27)
+                            .clamp(140.0, 240.0),
+                        child: Image.asset(
+                          'assets/logo/falatea.png',
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.medium,
+                          semanticLabel: 'Logo do FalaTEA',
                         ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
+                      const SizedBox(height: 12),
 
-                  // Botão de alternância
-                  TextButton(
-                    onPressed:
-                        isLoading
-                            ? null
-                            : () {
-                              // Limpa os campos ao trocar
-                              nome.clear();
-                              email.clear();
-                              senha.clear();
-                              confirmarSenha.clear();
-                              setFormAction(!isLogin);
-                            },
-                    style: TextButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 12,
+                      // Card do formulário
+                      Card(
+                        elevation: 8,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(24.0),
+                          child: Form(
+                            key: formKey,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // Título
+                                Text(
+                                  titulo,
+                                  style: TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.indigo[700],
+                                    letterSpacing: -1.0,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  isLogin
+                                      ? 'Entre para continuar'
+                                      : 'Preencha seus dados',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+
+                                // Campo Nome (apenas no registro)
+                                if (!isLogin) ...[
+                                  TextFormField(
+                                    controller: nome,
+                                    decoration: InputDecoration(
+                                      labelText: 'Nome',
+                                      prefixIcon: Icon(Icons.person_outline),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      filled: true,
+                                      fillColor: Colors.grey[50],
+                                    ),
+                                    textCapitalization:
+                                        TextCapitalization.words,
+                                    keyboardType: TextInputType.name,
+                                    textInputAction: TextInputAction.next,
+                                    validator: validateNome,
+                                    enabled: !isLoading,
+                                  ),
+                                  const SizedBox(height: 16),
+                                ],
+
+                                // Campo Email
+                                TextFormField(
+                                  controller: email,
+                                  decoration: InputDecoration(
+                                    labelText: 'Email',
+                                    prefixIcon: Icon(Icons.email_outlined),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    filled: true,
+                                    fillColor: Colors.grey[50],
+                                  ),
+                                  keyboardType: TextInputType.emailAddress,
+                                  textInputAction: TextInputAction.next,
+                                  validator: validateEmail,
+                                  enabled: !isLoading,
+                                ),
+                                const SizedBox(height: 16),
+
+                                // Campo Senha
+                                TextFormField(
+                                  controller: senha,
+                                  obscureText: _obscurePassword,
+                                  decoration: InputDecoration(
+                                    labelText: 'Senha',
+                                    prefixIcon: Icon(Icons.lock_outline),
+                                    suffixIcon: IconButton(
+                                      tooltip:
+                                          _obscurePassword
+                                              ? 'Mostrar senha'
+                                              : 'Ocultar senha',
+                                      icon: Icon(
+                                        _obscurePassword
+                                            ? Icons.visibility_outlined
+                                            : Icons.visibility_off_outlined,
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          _obscurePassword = !_obscurePassword;
+                                        });
+                                      },
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    filled: true,
+                                    fillColor: Colors.grey[50],
+                                    helperText: 'Mínimo 6 caracteres',
+                                  ),
+                                  textInputAction:
+                                      isLogin
+                                          ? TextInputAction.done
+                                          : TextInputAction.next,
+                                  validator: validatePassword,
+                                  enabled: !isLoading,
+                                  onFieldSubmitted: (_) {
+                                    if (isLogin &&
+                                        formKey.currentState!.validate()) {
+                                      login();
+                                    }
+                                  },
+                                ),
+
+                                // Campo Confirmar Senha (apenas no registro)
+                                if (!isLogin) ...[
+                                  const SizedBox(height: 16),
+                                  TextFormField(
+                                    controller: confirmarSenha,
+                                    obscureText: _obscureConfirmPassword,
+                                    decoration: InputDecoration(
+                                      labelText: 'Confirme sua senha',
+                                      prefixIcon: Icon(Icons.lock_outline),
+                                      suffixIcon: IconButton(
+                                        tooltip:
+                                            _obscureConfirmPassword
+                                                ? 'Mostrar senha'
+                                                : 'Ocultar senha',
+                                        icon: Icon(
+                                          _obscureConfirmPassword
+                                              ? Icons.visibility_outlined
+                                              : Icons.visibility_off_outlined,
+                                        ),
+                                        onPressed: () {
+                                          setState(() {
+                                            _obscureConfirmPassword =
+                                                !_obscureConfirmPassword;
+                                          });
+                                        },
+                                      ),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      filled: true,
+                                      fillColor: Colors.grey[50],
+                                    ),
+                                    textInputAction: TextInputAction.done,
+                                    validator: validateConfirmPassword,
+                                    enabled: !isLoading,
+                                    onFieldSubmitted: (_) {
+                                      if (formKey.currentState!.validate()) {
+                                        registrar();
+                                      }
+                                    },
+                                  ),
+                                ],
+
+                                const SizedBox(height: 24),
+
+                                // Botão Principal
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: 50,
+                                  child: ElevatedButton(
+                                    onPressed:
+                                        isLoading
+                                            ? null
+                                            : () {
+                                              if (formKey.currentState!
+                                                  .validate()) {
+                                                if (isLogin) {
+                                                  login();
+                                                } else {
+                                                  registrar();
+                                                }
+                                              }
+                                            },
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.indigo[700],
+                                      foregroundColor: Colors.white,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      elevation: 2,
+                                    ),
+                                    child:
+                                        isLoading
+                                            ? SizedBox(
+                                              height: 24,
+                                              width: 24,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2.5,
+                                                valueColor:
+                                                    AlwaysStoppedAnimation<
+                                                      Color
+                                                    >(Colors.white),
+                                              ),
+                                            )
+                                            : Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Icon(
+                                                  isLogin
+                                                      ? Icons.login
+                                                      : Icons.person_add,
+                                                  size: 20,
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Text(
+                                                  actionButton,
+                                                  style: const TextStyle(
+                                                    fontSize: 18,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                  ),
+                                ),
+
+                                // Recuperar senha (apenas no login)
+                                if (isLogin) ...[
+                                  const SizedBox(height: 8),
+                                  TextButton(
+                                    onPressed: isLoading ? null : esqueciSenha,
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: Colors.indigo[700],
+                                    ),
+                                    child: const Text('Esqueci minha senha'),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    child: Text(
-                      toggleButton,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                      const SizedBox(height: 20),
+
+                      // Botão de alternância
+                      TextButton(
+                        onPressed:
+                            isLoading
+                                ? null
+                                : () {
+                                  // Limpa os campos ao trocar
+                                  nome.clear();
+                                  email.clear();
+                                  senha.clear();
+                                  confirmarSenha.clear();
+                                  setFormAction(!isLogin);
+                                },
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
+                        ),
+                        child: Text(
+                          toggleButton,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 20),
+                    ],
                   ),
-                  const SizedBox(height: 20),
-                ],
+                ),
               ),
             ),
           ),

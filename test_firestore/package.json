@@ -1,0 +1,12 @@
+{
+  "name": "falatea-testes-regras",
+  "private": true,
+  "description": "Testes das regras do Firestore. Rodam só no emulador local, nunca no projeto real.",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-falatea --config firebase.json \"node --test regras.test.js\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.0.0"
+  }
+}

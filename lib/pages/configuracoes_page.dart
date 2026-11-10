@@ -6,6 +6,7 @@ import 'package:projeto/services/auth_services.dart';
 import 'package:projeto/services/perfil_service.dart';
 import 'package:projeto/services/tts_service.dart';
 import 'package:projeto/widgets/avisos.dart';
+import 'package:projeto/widgets/largura_maxima.dart';
 import 'package:provider/provider.dart';
 import 'package:projeto/pages/gerenciar_categorias_page.dart';
 
@@ -34,93 +35,97 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
         centerTitle: true,
         elevation: 2,
       ),
-      body: ListView(
-        children: [
-          // USUÁRIO
-          _buildSecaoHeader('Usuário', Icons.person),
-          _buildCardUsuario(nomeUsuario, usuario?.email),
+      // Em tablet a lista mantém largura de celular, centralizada
+      body: LarguraMaxima(
+        largura: 720,
+        child: ListView(
+          children: [
+            // USUÁRIO
+            _buildSecaoHeader('Usuário', Icons.person),
+            _buildCardUsuario(nomeUsuario, usuario?.email),
 
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
 
-          // PERFIL ATIVO
-          _buildSecaoHeader('Perfil Ativo', Icons.account_circle),
-          if (perfilAtivo != null)
-            _buildCardPerfilAtivo(perfilAtivo)
-          else
-            _buildCardSemPerfil(),
+            // PERFIL ATIVO
+            _buildSecaoHeader('Perfil Ativo', Icons.account_circle),
+            if (perfilAtivo != null)
+              _buildCardPerfilAtivo(perfilAtivo)
+            else
+              _buildCardSemPerfil(),
 
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
 
-          //VOZ
-          _buildSecaoHeader('Síntese de Voz', Icons.record_voice_over),
-          _buildCardVoz(ttsService),
+            //VOZ
+            _buildSecaoHeader('Síntese de Voz', Icons.record_voice_over),
+            _buildCardVoz(ttsService),
 
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
 
-          //ACESSIBILIDADE
-          _buildSecaoHeader('Acessibilidade', Icons.accessibility_new),
-          _buildCardAcessibilidade(acessibilidadeService),
+            //ACESSIBILIDADE
+            _buildSecaoHeader('Acessibilidade', Icons.accessibility_new),
+            _buildCardAcessibilidade(acessibilidadeService),
 
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
 
-          //AÇÕES
-          _buildSecaoHeader('Ações', Icons.settings),
+            //AÇÕES
+            _buildSecaoHeader('Ações', Icons.settings),
 
-          //Gerenciar categorias
-          _buildBotaoAcao(
-            icon: Icons.folder_open,
-            titulo: 'Gerenciar Categorias',
-            subtitulo: 'Excluir categorias criadas',
-            cor: Colors.orange,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const GerenciarCategoriasPage(),
-                ),
-              );
-            },
-          ),
+            //Gerenciar categorias
+            _buildBotaoAcao(
+              icon: Icons.folder_open,
+              titulo: 'Gerenciar Categorias',
+              subtitulo: 'Excluir categorias criadas',
+              cor: Colors.orange,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const GerenciarCategoriasPage(),
+                  ),
+                );
+              },
+            ),
 
-          //Botão Trocar Perfil
-          _buildBotaoAcao(
-            icon: Icons.swap_horiz,
-            titulo: 'Trocar Perfil',
-            subtitulo: 'Selecionar outro perfil',
-            cor: Colors.blue,
-            onTap: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => const SelecaoPerfilPage()),
-              );
-            },
-          ),
+            //Botão Trocar Perfil
+            _buildBotaoAcao(
+              icon: Icons.swap_horiz,
+              titulo: 'Trocar Perfil',
+              subtitulo: 'Selecionar outro perfil',
+              cor: Colors.blue,
+              onTap: () {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SelecaoPerfilPage()),
+                );
+              },
+            ),
 
-          const Divider(height: 1),
+            const Divider(height: 1),
 
-          //Botão Sair
-          _buildBotaoAcao(
-            icon: Icons.logout,
-            titulo: 'Sair da Conta',
-            subtitulo: 'Fazer logout do aplicativo',
-            cor: Colors.red,
-            onTap: () => _confirmarSair(context, authService),
-          ),
+            //Botão Sair
+            _buildBotaoAcao(
+              icon: Icons.logout,
+              titulo: 'Sair da Conta',
+              subtitulo: 'Fazer logout do aplicativo',
+              cor: Colors.red,
+              onTap: () => _confirmarSair(context, authService),
+            ),
 
-          //Botão Excluir Conta
-          _buildBotaoAcao(
-            icon: Icons.delete_forever,
-            titulo: 'Excluir Conta',
-            subtitulo: 'Apagar a conta e os dados salvos',
-            cor: Colors.red,
-            onTap: () => _excluirConta(context, authService, perfilService),
-          ),
+            //Botão Excluir Conta
+            _buildBotaoAcao(
+              icon: Icons.delete_forever,
+              titulo: 'Excluir Conta',
+              subtitulo: 'Apagar a conta e os dados salvos',
+              cor: Colors.red,
+              onTap: () => _excluirConta(context, authService, perfilService),
+            ),
 
-          const SizedBox(height: 32),
+            const SizedBox(height: 32),
 
-          //INFORMAÇÕES DO APP
-          _buildInfoApp(),
-        ],
+            //INFORMAÇÕES DO APP
+            _buildInfoApp(),
+          ],
+        ),
       ),
     );
   }
