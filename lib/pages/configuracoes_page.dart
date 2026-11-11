@@ -3,6 +3,7 @@ import 'package:projeto/models/perfil_model.dart';
 import 'package:projeto/pages/selecao_perfil_page.dart';
 import 'package:projeto/services/acessibilidade_service.dart';
 import 'package:projeto/services/auth_services.dart';
+import 'package:projeto/services/modo_seguranca_service.dart';
 import 'package:projeto/services/perfil_service.dart';
 import 'package:projeto/services/tts_service.dart';
 import 'package:projeto/widgets/avisos.dart';
@@ -64,6 +65,8 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
             //ACESSIBILIDADE
             _buildSecaoHeader('Acessibilidade', Icons.accessibility_new),
             _buildCardAcessibilidade(acessibilidadeService),
+            const SizedBox(height: 12),
+            _buildCardCadeado(context.watch<ModoSegurancaService>()),
 
             const SizedBox(height: 16),
 
@@ -467,6 +470,31 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
     );
   }
 
+  Widget _buildCardCadeado(ModoSegurancaService modo) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: SwitchListTile(
+        secondary: Icon(
+          Icons.lock_outline,
+          color: Colors.indigo[400],
+          size: 30,
+        ),
+        title: const Text(
+          'Mostrar cadeado (modo seguro)',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+        subtitle: const Text(
+          'Exibe o cadeado na comunicação e nos jogos. Desative se a criança '
+          'o toca sem querer.',
+        ),
+        value: modo.mostrarCadeado,
+        onChanged: modo.definirMostrarCadeado,
+      ),
+    );
+  }
+
   Widget _buildBotaoAcao({
     required IconData icon,
     required String titulo,
@@ -648,11 +676,18 @@ class _DialogoExcluirConta extends StatefulWidget {
 
 class _DialogoExcluirContaState extends State<_DialogoExcluirConta> {
   final _senha = TextEditingController();
+  final _confirmacao = TextEditingController();
   String? _erro;
+
+  // Só libera o botão depois de digitar a palavra e a senha
+  bool get _liberado =>
+      _confirmacao.text.trim().toUpperCase() == 'EXCLUIR' &&
+      _senha.text.isNotEmpty;
 
   @override
   void dispose() {
     _senha.dispose();
+    _confirmacao.dispose();
     super.dispose();
   }
 
@@ -672,10 +707,22 @@ class _DialogoExcluirContaState extends State<_DialogoExcluirConta> {
             ),
             const SizedBox(height: 16),
             TextField(
+              controller: _confirmacao,
+              autocorrect: false,
+              textCapitalization: TextCapitalization.characters,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(
+                labelText: 'Digite EXCLUIR para confirmar',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
               controller: _senha,
               obscureText: true,
+              onChanged: (_) => setState(() => _erro = null),
               decoration: InputDecoration(
-                labelText: 'Digite sua senha para confirmar',
+                labelText: 'Digite sua senha',
                 errorText: _erro,
                 border: const OutlineInputBorder(),
               ),
@@ -690,14 +737,9 @@ class _DialogoExcluirContaState extends State<_DialogoExcluirConta> {
         ),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: Colors.red[700]),
-          onPressed: () {
-            if (_senha.text.isEmpty) {
-              setState(() => _erro = 'Digite sua senha');
-              return;
-            }
-            Navigator.pop(context, _senha.text);
-          },
-          child: const Text('Excluir'),
+          onPressed:
+              _liberado ? () => Navigator.pop(context, _senha.text) : null,
+          child: const Text('Excluir conta'),
         ),
       ],
     );

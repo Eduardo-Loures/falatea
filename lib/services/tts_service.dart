@@ -133,8 +133,7 @@ class TtsService extends ChangeNotifier {
         // TENTA PRIMEIRO: Vozes de alta qualidade (network)
         // O plugin devolve 1 se trocou a voz e 0 se ela não existe no aparelho
         final resultado = await _tts.setVoice({
-          "name":
-              _vozFeminina ? "pt-br-x-pte-network" : "pt-br-x-ptd-network",
+          "name": _vozFeminina ? "pt-br-x-pte-network" : "pt-br-x-ptd-network",
           "locale": "pt-BR",
         });
         vozDefinida = resultado == 1;

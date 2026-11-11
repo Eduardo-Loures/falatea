@@ -206,9 +206,7 @@ class _EscolherPictogramaGameState extends State<EscolherPictogramaGame>
 
             borderRadius: BorderRadius.circular(20),
 
-            boxShadow: const [
-              BoxShadow(color: Colors.black12, blurRadius: 6),
-            ],
+            boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6)],
           ),
 
           child: Column(
@@ -258,10 +256,7 @@ class _EscolherPictogramaGameState extends State<EscolherPictogramaGame>
                   label: const Text(
                     'Ouvir Palavra',
 
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),

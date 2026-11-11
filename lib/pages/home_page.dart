@@ -6,6 +6,8 @@ import 'package:projeto/pages/selecao_perfil_page.dart';
 import 'package:projeto/services/acessibilidade_service.dart';
 import 'package:projeto/services/auth_services.dart';
 import 'package:projeto/services/cloudinary_service.dart';
+import 'package:projeto/services/modo_seguranca_service.dart';
+import 'package:projeto/widgets/dialogo_pin.dart';
 import 'package:projeto/services/perfil_service.dart';
 import 'package:projeto/services/tts_service.dart';
 import 'package:projeto/utils/icones_app.dart';
@@ -330,12 +332,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   int _colunas(double largura, Orientation orientation, bool tablet) {
     if (tablet) return (largura / 150).floor().clamp(5, 10);
-    return orientation == Orientation.portrait ? 3 : 5;
+    if (orientation == Orientation.portrait) return 3;
+    // Celular deitado: o máximo de botões que cabem, com ~105 de largura
+    return (largura / 105).floor().clamp(6, 9);
   }
 
   double _proporcao(Orientation orientation, bool tablet) {
     if (tablet) return 0.95;
-    return orientation == Orientation.portrait ? 1.0 : 1.4;
+    return orientation == Orientation.portrait ? 1.0 : 1.3;
   }
 
   // NAVEGAÇÃO E SCROLL
@@ -386,9 +390,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               (MediaQuery.of(context).size.width - 16) /
               crossAxisCount /
               childAspectRatio;
-          final spacing = orientation == Orientation.portrait ? 10 : 8;
+          final spacing = orientation == Orientation.portrait ? 10 : 6;
 
-          offset += 40; // Título da categoria
+          // Título da categoria
+          offset += orientation == Orientation.portrait ? 40 : 26;
           offset += (linhas * itemHeight) + ((linhas - 1) * spacing);
           offset += 16; // Padding entre categorias
         }
@@ -459,6 +464,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   // GERENCIAMENTO DE BOTÕES PERSONALIZADOS
   Future<void> _mostrarDialogoExcluirBotao(BotaoAAC botao) async {
+    if (context.read<ModoSegurancaService>().bloqueado) return;
     if (botao.isFixo) {
       mostrarAviso(context, 'Este botão não pode ser excluído.');
       return;
@@ -1080,289 +1086,373 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     return Consumer<PerfilService>(
       builder: (context, perfilService, child) {
         final perfilAtivo = perfilService.perfilAtivo;
+        final modoSeguro = context.watch<ModoSegurancaService>();
+        final bloqueado = modoSeguro.bloqueado;
+        final cadeadoVisivel = modoSeguro.mostrarCadeado || bloqueado;
+        final larguraLeading =
+            (bloqueado ? 0.0 : 48.0) + (cadeadoVisivel ? 44.0 : 0.0);
 
-        return Scaffold(
-          appBar: AppBar(
-            // Reduz a altura do AppBar em landscape
-            toolbarHeight: isLandscape ? 48 : 56,
-            centerTitle: true,
-            flexibleSpace: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.indigo[800]!, Colors.indigo[600]!],
-                ),
-              ),
-            ),
-            foregroundColor: Colors.white,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => const SelecaoPerfilPage()),
-                );
-              },
-              tooltip: 'Voltar para seleção',
-            ),
-            // Mostrar título apenas em portrait
-            title:
-                isLandscape
-                    ? null // Esconde completamente em landscape
-                    : Column(
-                      children: [
-                        const Text(
-                          'FalaTEA',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1,
+        // Celular deitado: sem cabeçalho, só categorias e botões
+        final imersivo = isLandscape && !_ehTablet(context);
+
+        final barraCategorias = TabBar(
+          controller: tabController,
+          isScrollable: true,
+          tabs:
+              categorias.keys
+                  .map((cat) => Tab(text: cat, height: isLandscape ? 36 : 48))
+                  .toList(),
+          indicatorColor: Colors.indigo[600],
+          indicatorWeight: 3,
+          labelStyle: TextStyle(
+            fontSize: isLandscape ? 14 : 15,
+            fontWeight: FontWeight.w600,
+          ),
+          unselectedLabelStyle: TextStyle(
+            fontSize: isLandscape ? 13 : 14,
+            fontWeight: FontWeight.w400,
+          ),
+          labelPadding: EdgeInsets.symmetric(horizontal: isLandscape ? 16 : 20),
+          tabAlignment: TabAlignment.start,
+        );
+
+        Widget envolverCorpo(Widget corpo) =>
+            imersivo
+                ? Column(
+                  children: [
+                    Material(
+                      color: Colors.white,
+                      child: SafeArea(bottom: false, child: barraCategorias),
+                    ),
+                    // A faixa de categorias já consumiu a barra de status; sem
+                    // isso a lista e as grades somam esse recuo de novo
+                    Expanded(
+                      child: MediaQuery.removePadding(
+                        context: context,
+                        removeTop: true,
+                        child: corpo,
+                      ),
+                    ),
+                  ],
+                )
+                : corpo;
+
+        return PopScope(
+          // Com o cadeado ligado, o botão voltar do Android não sai da tela
+          canPop: !bloqueado,
+          child: Scaffold(
+            appBar:
+                imersivo
+                    ? null
+                    : AppBar(
+                      // Reduz a altura do AppBar em landscape
+                      toolbarHeight: isLandscape ? 48 : 56,
+                      centerTitle: true,
+                      flexibleSpace: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.indigo[800]!, Colors.indigo[600]!],
                           ),
                         ),
-                        if (perfilAtivo != null)
-                          Container(
-                            margin: const EdgeInsets.only(top: 4),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  perfilAtivo.nome,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                      ),
+                      foregroundColor: Colors.white,
+                      automaticallyImplyLeading: false,
+                      // Seta de voltar (só destravado) e cadeado ficam à esquerda; o
+                      // título fica centrado na tela
+                      leadingWidth: larguraLeading,
+                      leading:
+                          larguraLeading == 0
+                              ? null
+                              : FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (!bloqueado)
+                                      IconButton(
+                                        icon: const Icon(Icons.arrow_back),
+                                        onPressed: () {
+                                          Navigator.pushReplacement(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder:
+                                                  (_) =>
+                                                      const SelecaoPerfilPage(),
+                                            ),
+                                          );
+                                        },
+                                        tooltip: 'Voltar para seleção',
+                                      ),
+                                    if (cadeadoVisivel) const BotaoCadeado(),
+                                  ],
                                 ),
-                              ],
+                              ),
+                      // Mostrar título apenas em portrait
+                      title:
+                          isLandscape
+                              ? null
+                              : Column(
+                                children: [
+                                  const Text(
+                                    'FalaTEA',
+                                    style: TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 1,
+                                    ),
+                                  ),
+                                  if (perfilAtivo != null)
+                                    Container(
+                                      margin: const EdgeInsets.only(top: 4),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 4,
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            perfilAtivo.nome,
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                ],
+                              ),
+                      elevation: 0,
+                      actions: [
+                        // Travado: espaço igual ao da esquerda, para centrar o título
+                        if (bloqueado) SizedBox(width: larguraLeading),
+                        if (!bloqueado)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: IconButton(
+                              onPressed: mostrarDialogoAdicionarBotao,
+                              icon: const Icon(Icons.add_circle),
+                              tooltip: 'Adicionar novo botão',
+                              iconSize: 28,
                             ),
+                          ),
+                        if (!bloqueado)
+                          PopupMenuButton<String>(
+                            // Ícone menor em landscape
+                            iconSize: isLandscape ? 20 : 24,
+                            onSelected: (value) async {
+                              if (value == 'configuracoes') {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const ConfiguracoesPage(),
+                                  ),
+                                );
+                              } else if (value == 'limpar_dados') {
+                                final confirmar = await confirmarAcao(
+                                  context,
+                                  titulo: 'Limpar dados',
+                                  mensagem:
+                                      'Isso removerá todos os botões personalizados de ${perfilAtivo?.nome}. Deseja continuar?',
+                                  textoConfirmar: 'Limpar',
+                                  icone: Icons.cleaning_services_rounded,
+                                );
+
+                                if (confirmar && context.mounted) {
+                                  await _limparDadosSalvos();
+                                  setState(() {
+                                    categorias.forEach((categoria, botoes) {
+                                      botoes.removeWhere(
+                                        (botao) => !botao.isFixo,
+                                      );
+                                    });
+                                  });
+                                  if (!context.mounted) return;
+                                  mostrarAviso(
+                                    context,
+                                    'Dados limpos.',
+                                    tipo: TipoAviso.sucesso,
+                                  );
+                                }
+                              } else if (value == 'trocar_perfil') {
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const SelecaoPerfilPage(),
+                                  ),
+                                );
+                              } else if (value == 'logout') {
+                                final confirmar = await confirmarAcao(
+                                  context,
+                                  titulo: 'Sair',
+                                  mensagem:
+                                      'Deseja realmente sair da sua conta?',
+                                  textoConfirmar: 'Sair',
+                                  icone: Icons.logout_rounded,
+                                );
+
+                                if (confirmar && context.mounted) {
+                                  try {
+                                    await context.read<AuthService>().logout();
+                                    if (!context.mounted) return;
+                                    mostrarAviso(
+                                      context,
+                                      'Você saiu da sua conta.',
+                                      tipo: TipoAviso.sucesso,
+                                    );
+                                  } catch (e) {
+                                    if (!context.mounted) return;
+                                    mostrarAviso(
+                                      context,
+                                      'Erro ao sair da conta: $e',
+                                      tipo: TipoAviso.erro,
+                                    );
+                                  }
+                                }
+                              }
+                            },
+                            itemBuilder:
+                                (context) => [
+                                  const PopupMenuItem(
+                                    value: 'configuracoes',
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.settings,
+                                          color: Colors.indigo,
+                                        ),
+                                        SizedBox(width: 8),
+                                        Text('Configurações'),
+                                      ],
+                                    ),
+                                  ),
+                                  const PopupMenuItem(
+                                    value: 'trocar_perfil',
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.swap_horiz,
+                                          color: Colors.blue,
+                                        ),
+                                        SizedBox(width: 8),
+                                        Text('Trocar Perfil'),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                           ),
                       ],
+                      bottom: PreferredSize(
+                        preferredSize: Size.fromHeight(isLandscape ? 40 : 48),
+                        child: Container(
+                          color: Colors.white,
+                          child: barraCategorias,
+                        ),
+                      ),
                     ),
-            elevation: 0,
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: IconButton(
-                  onPressed: mostrarDialogoAdicionarBotao,
-                  icon: const Icon(Icons.add_circle),
-                  tooltip: 'Adicionar novo botão',
-                  iconSize: 28,
-                ),
-              ),
-              PopupMenuButton<String>(
-                // Ícone menor em landscape
-                iconSize: isLandscape ? 20 : 24,
-                onSelected: (value) async {
-                  if (value == 'configuracoes') {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const ConfiguracoesPage(),
-                      ),
-                    );
-                  } else if (value == 'limpar_dados') {
-                    final confirmar = await confirmarAcao(
-                      context,
-                      titulo: 'Limpar dados',
-                      mensagem:
-                          'Isso removerá todos os botões personalizados de ${perfilAtivo?.nome}. Deseja continuar?',
-                      textoConfirmar: 'Limpar',
-                      icone: Icons.cleaning_services_rounded,
-                    );
+            body: envolverCorpo(
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final orientation = MediaQuery.of(context).orientation;
+                  final tablet = _ehTablet(context);
 
-                    if (confirmar && context.mounted) {
-                      await _limparDadosSalvos();
-                      setState(() {
-                        categorias.forEach((categoria, botoes) {
-                          botoes.removeWhere((botao) => !botao.isFixo);
-                        });
-                      });
-                      if (!context.mounted) return;
-                      mostrarAviso(
-                        context,
-                        'Dados limpos.',
-                        tipo: TipoAviso.sucesso,
-                      );
-                    }
-                  } else if (value == 'trocar_perfil') {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const SelecaoPerfilPage(),
-                      ),
-                    );
-                  } else if (value == 'logout') {
-                    final confirmar = await confirmarAcao(
-                      context,
-                      titulo: 'Sair',
-                      mensagem: 'Deseja realmente sair da sua conta?',
-                      textoConfirmar: 'Sair',
-                      icone: Icons.logout_rounded,
-                    );
+                  // Tablet: categorias lado a lado, em vez de uma por linha
+                  if (tablet) {
+                    return _buildCategoriasTablet(orientation, modoDaltonismo);
+                  }
 
-                    if (confirmar && context.mounted) {
-                      try {
-                        await context.read<AuthService>().logout();
-                        if (!context.mounted) return;
-                        mostrarAviso(
-                          context,
-                          'Você saiu da sua conta.',
-                          tipo: TipoAviso.sucesso,
-                        );
-                      } catch (e) {
-                        if (!context.mounted) return;
-                        mostrarAviso(
-                          context,
-                          'Erro ao sair da conta: $e',
-                          tipo: TipoAviso.erro,
-                        );
+                  final crossAxisCount = _colunas(
+                    constraints.maxWidth - 16,
+                    orientation,
+                    tablet,
+                  );
+
+                  return ListView.builder(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.only(bottom: 20),
+                    itemCount: categorias.length + 1, // +1 para barra de fala
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return _buildBarraFala(orientation);
                       }
-                    }
-                  }
-                },
-                itemBuilder:
-                    (context) => [
-                      const PopupMenuItem(
-                        value: 'configuracoes',
-                        child: Row(
-                          children: [
-                            Icon(Icons.settings, color: Colors.indigo),
-                            SizedBox(width: 8),
-                            Text('Configurações'),
-                          ],
-                        ),
-                      ),
-                      const PopupMenuItem(
-                        value: 'trocar_perfil',
-                        child: Row(
-                          children: [
-                            Icon(Icons.swap_horiz, color: Colors.blue),
-                            SizedBox(width: 8),
-                            Text('Trocar Perfil'),
-                          ],
-                        ),
-                      ),
-                    ],
-              ),
-            ],
-            bottom: PreferredSize(
-              // Reduz altura das tabs em landscape
-              preferredSize: Size.fromHeight(isLandscape ? 40 : 48),
-              child: Container(
-                color: Colors.white,
-                child: TabBar(
-                  controller: tabController,
-                  isScrollable: true,
-                  tabs:
-                      categorias.keys
-                          .map(
-                            (cat) =>
-                                Tab(text: cat, height: isLandscape ? 40 : 48),
-                          )
-                          .toList(),
-                  indicatorColor: Colors.indigo[600],
-                  indicatorWeight: 3,
-                  labelStyle: TextStyle(
-                    fontSize: isLandscape ? 14 : 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  unselectedLabelStyle: TextStyle(
-                    fontSize: isLandscape ? 13 : 14,
-                    fontWeight: FontWeight.w400,
-                  ),
-                  labelPadding: EdgeInsets.symmetric(
-                    horizontal: isLandscape ? 16 : 20,
-                  ),
-                  tabAlignment: TabAlignment.start,
-                ),
-              ),
-            ),
-          ),
-          body: LayoutBuilder(
-            builder: (context, constraints) {
-              final orientation = MediaQuery.of(context).orientation;
-              final tablet = _ehTablet(context);
 
-              // Tablet: categorias lado a lado, em vez de uma por linha
-              if (tablet) {
-                return _buildCategoriasTablet(orientation, modoDaltonismo);
-              }
+                      final categoria = categorias.keys.elementAt(index - 1);
+                      final botoes = categorias[categoria]!;
 
-              final crossAxisCount = _colunas(
-                constraints.maxWidth - 16,
-                orientation,
-                tablet,
-              );
-
-              return ListView.builder(
-                controller: _scrollController,
-                padding: const EdgeInsets.only(bottom: 20),
-                itemCount: categorias.length + 1, // +1 para barra de fala
-                itemBuilder: (context, index) {
-                  if (index == 0) {
-                    return _buildBarraFala(orientation);
-                  }
-
-                  final categoria = categorias.keys.elementAt(index - 1);
-                  final botoes = categorias[categoria]!;
-
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildTituloCategoria(categoria, orientation),
-                      botoes.isEmpty
-                          ? _buildCategoriaVazia()
-                          : Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8.0,
-                            ),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(
-                                minHeight: 0,
-                                maxHeight: double.infinity,
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildTituloCategoria(categoria, orientation),
+                          botoes.isEmpty
+                              ? _buildCategoriaVazia()
+                              : Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8.0,
+                                ),
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    minHeight: 0,
+                                    maxHeight: double.infinity,
+                                  ),
+                                  child: LayoutBuilder(
+                                    builder: (context, box) {
+                                      return GridView.builder(
+                                        padding: EdgeInsets.zero,
+                                        gridDelegate:
+                                            SliverGridDelegateWithFixedCrossAxisCount(
+                                              crossAxisCount: crossAxisCount,
+                                              childAspectRatio: _proporcao(
+                                                orientation,
+                                                tablet,
+                                              ),
+                                              crossAxisSpacing:
+                                                  tablet
+                                                      ? 8
+                                                      : (orientation ==
+                                                              Orientation
+                                                                  .portrait
+                                                          ? 10
+                                                          : 6),
+                                              mainAxisSpacing:
+                                                  tablet
+                                                      ? 8
+                                                      : (orientation ==
+                                                              Orientation
+                                                                  .portrait
+                                                          ? 10
+                                                          : 6),
+                                            ),
+                                        itemCount: botoes.length,
+                                        shrinkWrap: true,
+                                        physics:
+                                            const NeverScrollableScrollPhysics(),
+                                        itemBuilder:
+                                            (_, i) => _buildBotaoComunicacao(
+                                              botoes[i],
+                                              orientation,
+                                              _corDoBotao(
+                                                categoria,
+                                                botoes[i],
+                                                modoDaltonismo,
+                                              ),
+                                              tablet: tablet,
+                                            ),
+                                      );
+                                    },
+                                  ),
+                                ),
                               ),
-                              child: LayoutBuilder(
-                                builder: (context, box) {
-                                  return GridView.builder(
-                                    gridDelegate:
-                                        SliverGridDelegateWithFixedCrossAxisCount(
-                                          crossAxisCount: crossAxisCount,
-                                          childAspectRatio: _proporcao(
-                                            orientation,
-                                            tablet,
-                                          ),
-                                          crossAxisSpacing: tablet ? 8 : 10,
-                                          mainAxisSpacing: tablet ? 8 : 10,
-                                        ),
-                                    itemCount: botoes.length,
-                                    shrinkWrap: true,
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    itemBuilder:
-                                        (_, i) => _buildBotaoComunicacao(
-                                          botoes[i],
-                                          orientation,
-                                          _corDoBotao(
-                                            categoria,
-                                            botoes[i],
-                                            modoDaltonismo,
-                                          ),
-                                          tablet: tablet,
-                                        ),
-                                  );
-                                },
-                              ),
-                            ),
-                          ),
-                    ],
+                        ],
+                      );
+                    },
                   );
                 },
-              );
-            },
+              ),
+            ),
           ),
         );
       },
@@ -1372,8 +1462,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   Widget _buildBarraFala(Orientation orientation) {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.all(8.0),
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+      margin:
+          orientation == Orientation.portrait
+              ? const EdgeInsets.all(8.0)
+              : const EdgeInsets.fromLTRB(8, 4, 8, 2),
+      padding: EdgeInsets.symmetric(
+        horizontal: 16.0,
+        vertical: orientation == Orientation.portrait ? 12.0 : 4.0,
+      ),
       decoration: BoxDecoration(
         color: Colors.white60,
         border: Border.all(color: Colors.grey[400]!),
@@ -1408,9 +1504,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         12.0,
-        categoria == categorias.keys.first ? 8 : 0,
+        orientation == Orientation.portrait
+            ? (categoria == categorias.keys.first ? 8 : 0)
+            : 2,
         12.0,
-        orientation == Orientation.portrait ? 8 : 6,
+        orientation == Orientation.portrait ? 8 : 2,
       ),
       child: Row(
         children: [
@@ -1418,7 +1516,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             child: Text(
               categoria,
               style: TextStyle(
-                fontSize: orientation == Orientation.portrait ? 20 : 18,
+                fontSize: orientation == Orientation.portrait ? 20 : 15,
                 fontWeight: FontWeight.bold,
               ),
             ),
