@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:projeto/games/cores_game.dart';
 import 'package:projeto/games/emocoes_game.dart';
 import 'package:projeto/games/escolher_game.dart';
 import 'package:projeto/games/rotina_game.dart';
@@ -19,7 +18,6 @@ void main() {
     final jogos = <String, Widget>{
       'Qual é?': const EscolherPictogramaGame(),
       'Emoções': const EmocoesGame(),
-      'Cores': const CoresGame(),
       'Minha Rotina': const RotinaGame(),
     };
 
@@ -41,7 +39,7 @@ void main() {
 
     testWidgets('ligar a chave continua funcionando', (tester) async {
       final ambiente = await Ambiente.criar();
-      await montar(tester, ambiente, const CoresGame());
+      await montar(tester, ambiente, const EmocoesGame());
 
       await tester.tap(find.byType(Switch));
       await avancar(tester, ms: 100);

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:projeto/games/escolher_game.dart';
 import 'package:projeto/games/emocoes_game.dart';
-import 'package:projeto/games/cores_game.dart';
 import 'package:projeto/games/rotina_game.dart';
 import 'package:projeto/services/modo_seguranca_service.dart';
 import 'package:projeto/widgets/dialogo_pin.dart';
@@ -95,27 +94,6 @@ class JogosPage extends StatelessWidget {
                 const SizedBox(height: 18),
 
                 // JOGO 3
-                _buildJogoCard(
-                  context: context,
-
-                  titulo: 'Cores',
-
-                  descricao: 'Associe cada cor ao seu nome.',
-
-                  imagem: 'assets/jogos/cores.png',
-
-                  onTap: () {
-                    Navigator.push(
-                      context,
-
-                      MaterialPageRoute(builder: (_) => const CoresGame()),
-                    );
-                  },
-                ),
-
-                const SizedBox(height: 18),
-
-                // JOGO 4
                 _buildJogoCard(
                   context: context,
 

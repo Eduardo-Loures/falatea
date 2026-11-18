@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:projeto/games/cores_game.dart';
 import 'package:projeto/games/emocoes_game.dart';
 import 'package:projeto/games/escolher_game.dart';
 import 'package:projeto/games/rotina_game.dart';
@@ -20,17 +19,6 @@ const palavras = [
   'CANETA',
 ];
 const emocoes = ['FELIZ', 'TRISTE', 'BRAVO', 'CANSADO'];
-const cores = [
-  'VERMELHO',
-  'AZUL',
-  'AMARELO',
-  'VERDE',
-  'LARANJA',
-  'ROXO',
-  'ROSA',
-  'MARROM',
-  'PRETO',
-];
 
 /// Ordem correta de cada rotina, conforme a especificação do jogo.
 const rotinas = {
@@ -235,32 +223,6 @@ void main() {
     botaoOuvir: 'Ouvir Emoção',
   );
 
-  testarJogoDeEscolha(
-    nome: 'Jogo "Cores"',
-    jogo: CoresGame.new,
-    alternativas: cores,
-    falaAoAbrir: false,
-    botaoOuvir: 'Ouvir Cor',
-    falaParaResposta: (fala) => fala.toUpperCase(),
-  );
-
-  group('Jogo "Cores": alternativas', () {
-    testWidgets('mostra 4 alternativas diferentes, incluindo a certa', (
-      tester,
-    ) async {
-      final ambiente = await Ambiente.criar();
-      await montar(tester, ambiente, const CoresGame());
-      await tocar(tester, find.text('Ouvir Cor'));
-
-      final visiveis = cores.where((c) => botao(c).evaluate().isNotEmpty);
-
-      expect(visiveis.length, 4);
-      expect(visiveis, contains(ambiente.voz.falas.last.toUpperCase()));
-
-      await encerrar(tester, ambiente);
-    });
-  });
-
   group('Jogo "Minha Rotina"', () {
     testWidgets('os cartões nunca começam já na ordem certa', (tester) async {
       for (var i = 0; i < 15; i++) {
@@ -370,7 +332,6 @@ void main() {
     final destinos = <String, Type>{
       'Qual é?': EscolherPictogramaGame,
       'Emoções': EmocoesGame,
-      'Cores': CoresGame,
       'Minha Rotina': RotinaGame,
     };
 

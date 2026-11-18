@@ -48,9 +48,21 @@ Future<(Ambiente, UsuarioEspiao)> abrir(
   return (ambiente, usuario);
 }
 
+final campoConfirmacao = find.widgetWithText(
+  TextField,
+  'Digite EXCLUIR para confirmar',
+);
+final campoSenha = find.widgetWithText(TextField, 'Digite sua senha');
+final botaoExcluir = find.widgetWithText(FilledButton, 'Excluir conta');
+
+bool botaoLiberado(WidgetTester tester) =>
+    tester.widget<FilledButton>(botaoExcluir).onPressed != null;
+
 Future<void> confirmar(WidgetTester tester, String senha) async {
-  await tester.enterText(find.byType(TextField), senha);
-  await tester.tap(find.widgetWithText(FilledButton, 'Excluir'));
+  await tester.enterText(campoConfirmacao, 'EXCLUIR');
+  await tester.enterText(campoSenha, senha);
+  await tester.pump();
+  await tester.tap(botaoExcluir);
   await avancar(tester, ms: 2000);
 }
 
@@ -106,13 +118,33 @@ void main() {
     await encerrar(tester, ambiente);
   });
 
-  testWidgets('senha vazia é recusada', (tester) async {
+  testWidgets('o botão só libera com EXCLUIR e a senha digitados', (
+    tester,
+  ) async {
     final (ambiente, usuario) = await abrir(tester);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Excluir'));
-    await avancar(tester);
+    expect(botaoLiberado(tester), isFalse);
 
-    expect(find.text('Digite sua senha'), findsOneWidget);
+    await tester.enterText(campoSenha, 'senha-correta');
+    await tester.pump();
+    expect(botaoLiberado(tester), isFalse, reason: 'falta digitar EXCLUIR');
+
+    await tester.enterText(campoConfirmacao, 'excluir');
+    await tester.pump();
+    expect(botaoLiberado(tester), isTrue, reason: 'aceita minúsculas');
+
+    await tester.enterText(campoSenha, '');
+    await tester.pump();
+    expect(botaoLiberado(tester), isFalse, reason: 'senha vazia');
+
+    await tester.enterText(campoConfirmacao, 'APAGAR');
+    await tester.enterText(campoSenha, 'senha-correta');
+    await tester.pump();
+    expect(botaoLiberado(tester), isFalse, reason: 'palavra errada');
+
+    await tester.tap(botaoExcluir);
+    await avancar(tester);
+    expect(await perfisNoBanco(ambiente), 1);
     expect(usuario.excluido, isFalse);
 
     await encerrar(tester, ambiente);

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:projeto/models/perfil_model.dart';
 import 'package:projeto/services/acessibilidade_service.dart';
 import 'package:projeto/services/auth_services.dart';
+import 'package:projeto/services/modo_seguranca_service.dart';
 import 'package:projeto/services/perfil_service.dart';
 import 'package:projeto/services/tts_service.dart';
 import 'package:provider/provider.dart';
@@ -79,6 +80,7 @@ class Ambiente {
   final PerfilService perfilService;
   final TtsService ttsService;
   final AcessibilidadeService acessibilidadeService;
+  final ModoSegurancaService modoSegurancaService;
 
   Ambiente._(
     this.auth,
@@ -88,6 +90,7 @@ class Ambiente {
     this.perfilService,
     this.ttsService,
     this.acessibilidadeService,
+    this.modoSegurancaService,
   );
 
   static Future<Ambiente> criar({
@@ -128,6 +131,7 @@ class Ambiente {
       PerfilService(auth: auth, db: db),
       TtsService(),
       AcessibilidadeService(),
+      ModoSegurancaService(),
     );
   }
 
@@ -139,6 +143,9 @@ class Ambiente {
         ChangeNotifierProvider<TtsService>.value(value: ttsService),
         ChangeNotifierProvider<AcessibilidadeService>.value(
           value: acessibilidadeService,
+        ),
+        ChangeNotifierProvider<ModoSegurancaService>.value(
+          value: modoSegurancaService,
         ),
       ],
       // Mesmo tema e mesmo limite de fonte de lib/main.dart

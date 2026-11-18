@@ -1090,7 +1090,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         final bloqueado = modoSeguro.bloqueado;
         final cadeadoVisivel = modoSeguro.mostrarCadeado || bloqueado;
         final larguraLeading =
-            (bloqueado ? 0.0 : 48.0) + (cadeadoVisivel ? 44.0 : 0.0);
+            (bloqueado ? 0.0 : 48.0) + (cadeadoVisivel ? 48.0 : 0.0);
 
         // Celular deitado: sem cabeçalho, só categorias e botões
         final imersivo = isLandscape && !_ehTablet(context);

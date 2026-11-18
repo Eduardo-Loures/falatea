@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:projeto/games/cores_game.dart';
 import 'package:projeto/games/emocoes_game.dart';
 import 'package:projeto/games/escolher_game.dart';
 import 'package:projeto/games/rotina_game.dart';
@@ -67,16 +66,14 @@ final telas = <Tela>[
     'Dialogo novo botao',
     const HomePage(),
     depois: (tester) async {
-      await tester.tap(find.byTooltip('Adicionar novo botão'));
-      await avancar(tester);
+      await abrirNovoBotao(tester);
     },
   ),
   Tela(
     'Dialogo nova categoria',
     const HomePage(),
     depois: (tester) async {
-      await tester.tap(find.byTooltip('Adicionar novo botão'));
-      await avancar(tester);
+      await abrirNovoBotao(tester);
       await tester.tap(find.text('Nova'));
       await avancar(tester);
     },
@@ -94,7 +91,6 @@ final telas = <Tela>[
   const Tela('Menu de jogos', JogosPage()),
   const Tela('Jogo Qual e', EscolherPictogramaGame()),
   const Tela('Jogo Emocoes', EmocoesGame()),
-  const Tela('Jogo Cores', CoresGame()),
   const Tela('Jogo Rotina', RotinaGame()),
   Tela(
     'Dialogo resultado do jogo',
@@ -105,3 +101,23 @@ final telas = <Tela>[
     },
   ),
 ];
+
+/// Abre o diálogo de novo botão. No celular deitado a tela de comunicação não
+/// tem cabeçalho (nem o "+"): o responsável abre em retrato e pode girar o
+/// aparelho com o diálogo aberto. O teste reproduz isso e volta ao tamanho
+/// original, para medir o diálogo em paisagem.
+Future<void> abrirNovoBotao(WidgetTester tester) async {
+  final botao = find.byTooltip('Adicionar novo botão');
+  if (botao.evaluate().isNotEmpty) {
+    await tester.tap(botao);
+    await avancar(tester);
+    return;
+  }
+  final original = tester.view.physicalSize;
+  tester.view.physicalSize = original.flipped;
+  await avancar(tester);
+  await tester.tap(botao);
+  await avancar(tester);
+  tester.view.physicalSize = original;
+  await avancar(tester);
+}
