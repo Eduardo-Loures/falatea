@@ -24,20 +24,22 @@
 
 ## Sobre o projeto
 
-**FalaTEA** é um aplicativo de CAA (Comunicação Aumentativa e Alternativa) pensado para ajudar pessoas com TEA a se comunicarem através de pictogramas falados. O app converte toques em botões de comunicação em fala, permitindo que a criança monte frases simples selecionando imagens organizadas por categoria (Ações, Pessoas, Objetos, Emoções, Negação).
+**FalaTEA** é um aplicativo de CAA (Comunicação Aumentativa e Alternativa) pensado para ajudar pessoas com TEA a se comunicarem através de pictogramas falados. O app converte toques em botões de comunicação em fala, permitindo que a criança monte frases simples tocando em imagens organizadas por categoria (Núcleo, Pessoas, Necessidades, Sentimentos, Coisas e lugares, Social).
 
-Além da comunicação, o app conta com **perfis independentes** (um por criança/usuário), **jogos educativos** para reforçar vocabulário, emoções e rotinas, e um **modo daltonismo** com paleta de cores acessível.
+Além da comunicação, o app conta com **perfis independentes** (um por criança/usuário), **jogos educativos** para reforçar vocabulário, emoções e rotinas, um **modo daltonismo** com paleta de cores acessível e um **modo seguro** (cadeado com PIN) para a criança usar sozinha.
 
 ## Funcionalidades
 
 ### Comunicação
-- **Grade de comunicação** com categorias fixas (Ações, Pessoas, Objetos, Emoções, Negação) e categorias personalizadas criadas pelo usuário.
+- **Vocabulário fixo de 38 botões** em 6 categorias (Núcleo, Pessoas, Necessidades, Sentimentos, Coisas e lugares, Social), mais categorias personalizadas criadas pelo usuário.
 - **Botões personalizados** com texto, ícone ou foto da galeria.
 - **Síntese de voz (TTS)** em português do Brasil, com voz masculina/feminina e ajuste de velocidade e tom.
-- Suporte a **orientação retrato e paisagem**, adaptando o layout da grade de botões automaticamente.
+- **Celular e tablet**, em pé ou deitado: no celular, abas de categoria; no tablet, as categorias aparecem em blocos coloridos lado a lado.
+- **Modo seguro (cadeado)**: com um PIN de 4 dígitos, a criança só usa os botões de fala e os jogos, sem voltar ao menu, criar ou excluir botões nem abrir configurações. "Esqueci o PIN" pede a senha da conta.
 
 ### Perfis e conta
 - **Autenticação** com e-mail e senha (Firebase Auth), incluindo recuperação de senha.
+- **Exclusão de conta** pelo app: pede a senha e a palavra EXCLUIR, e apaga perfis, categorias e botões. As fotos enviadas ao Cloudinary não são apagadas.
 - **Múltiplos perfis** por conta: cada perfil tem nome, foto, cor e ícone próprios, e mantém seus próprios botões e categorias.
 - **Sincronização na nuvem**: perfis, categorias e botões ficam salvos no Cloud Firestore e as fotos no Cloudinary, então nada se perde ao trocar de aparelho.
 
@@ -46,7 +48,6 @@ Além da comunicação, o app conta com **perfis independentes** (um por crianç
 |------|----------|
 | **Qual é?** | Associar uma foto real ao pictograma correspondente. |
 | **Emoções** | Reconhecer expressões faciais (feliz, triste, bravo, cansado). |
-| **Cores** | Associar cada cor ao seu nome, ouvindo a palavra falada. |
 | **Minha Rotina** | Colocar em ordem os passos de atividades do dia a dia (escovar os dentes, tomar banho, dormir…). |
 
 Os jogos têm estrelas como recompensa e um botão de ajuda.
@@ -75,15 +76,29 @@ Os jogos têm estrelas como recompensa e um botão de ajuda.
 
 ```
 lib/
-├── games/          # Jogos educativos (Qual é?, Emoções, Cores, Minha Rotina)
+├── games/          # Jogos educativos (Qual é?, Emoções, Minha Rotina)
 ├── models/         # Modelos de dados (Perfil, BotaoAAC)
 ├── pages/          # Telas do aplicativo
-├── services/       # Regras de negócio (Auth, Perfis, TTS, Cloudinary, Acessibilidade)
+├── services/       # Regras de negócio (Auth, Perfis, TTS, Cloudinary, Acessibilidade, Modo seguro)
 ├── utils/          # Paleta de cores acessível
-└── widgets/        # Componentes reutilizáveis (avisos, verificação de login)
+└── widgets/        # Componentes reutilizáveis (avisos, PIN, layout dos jogos, largura máxima)
 docs/               # Site de apresentação (GitHub Pages)
 firestore.rules     # Regras de segurança do Firestore
+test/               # Testes automatizados (unidade, widget, layout) e relatório de validação
+test_firestore/     # Testes das regras do Firestore (emulador, requer Java 21)
 ```
+
+## Testes
+
+```bash
+flutter test            # testes do app, com Firebase simulado em memória
+
+cd test_firestore       # regras do Firestore (requer Java 21)
+npm install
+npm test
+```
+
+O resultado e os defeitos conhecidos estão em [`test/RELATORIO_VALIDACAO.md`](test/RELATORIO_VALIDACAO.md).
 
 ## Como executar
 

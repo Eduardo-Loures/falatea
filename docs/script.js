@@ -13,17 +13,21 @@ menu.addEventListener('click', (e) => {
   }
 });
 
-// Prancha de demonstração (mesmas categorias e cores do app)
+// Prancha de demonstração (mesmas 6 categorias e os mesmos 38 botões do app).
+// Os tons são mais escuros que os do app para o texto branco ter contraste.
 const CATEGORIAS = {
-  'Ações': { cor: '#ef6c00', itens: ['quero', 'comer', 'beber', 'ir', 'dormir'] },
-  'Pessoas': { cor: '#1e88e5', itens: ['eu', 'voce', 'mamae', 'papai'] },
-  'Objetos': { cor: '#00897b', itens: ['agua', 'suco', 'pao', 'maca', 'bola', 'carro', 'brinquedo'] },
-  'Emoções': { cor: '#558b2f', itens: ['feliz', 'triste', 'nervoso'] },
-  'Negação': { cor: '#e53935', itens: ['nao', 'pare', 'acabou'] },
+  'Núcleo': { cor: '#f9a825', texto: '#000', itens: ['eu', 'voce', 'quero', 'mais', 'nao', 'sim', 'ajuda', 'pare', 'acabou', 'gosto', 'isso', 'ir'] },
+  'Pessoas': { cor: '#ef6c00', itens: ['mamae', 'papai', 'vovo', 'professor', 'amigo'] },
+  'Necessidades': { cor: '#2e7d32', itens: ['comer', 'beber', 'dormir', 'banheiro', 'dor', 'cansado'] },
+  'Sentimentos': { cor: '#d81b60', itens: ['feliz', 'triste', 'nervoso', 'medo'] },
+  'Coisas e lugares': { cor: '#1e88e5', itens: ['agua', 'leite', 'brinquedo', 'bola', 'casa', 'escola'] },
+  'Social': { cor: '#8e24aa', itens: ['oi', 'tchau', 'obrigado', 'porfavor', 'desculpa'] },
 };
 
+// Nome exibido de cada pictograma (o arquivo não tem acento nem espaço)
 const ROTULOS = {
-  voce: 'você', mamae: 'mamãe', pao: 'pão', maca: 'maçã', nao: 'não',
+  voce: 'você', pare: 'parar', mamae: 'mamãe', vovo: 'vovó', nervoso: 'com raiva',
+  medo: 'com medo', agua: 'água', nao: 'não', porfavor: 'por favor',
 };
 
 const MAX_FRASE = 8;
@@ -62,12 +66,13 @@ const rotulo = (id) => ROTULOS[id] || id;
 
 function renderAbas(ativa) {
   abas.innerHTML = '';
-  for (const [nome, { cor }] of Object.entries(CATEGORIAS)) {
+  for (const [nome, { cor, texto }] of Object.entries(CATEGORIAS)) {
     const aba = document.createElement('button');
     aba.className = 'aba';
     aba.role = 'tab';
     aba.textContent = nome;
     aba.style.setProperty('--c', cor);
+    if (texto) aba.style.setProperty('--t', texto);
     aba.setAttribute('aria-selected', nome === ativa);
     aba.addEventListener('click', () => {
       renderAbas(nome);
@@ -78,14 +83,15 @@ function renderAbas(ativa) {
 }
 
 function renderGrade(categoria) {
-  const { cor, itens } = CATEGORIAS[categoria];
+  const { cor, texto, itens } = CATEGORIAS[categoria];
   grade.innerHTML = '';
   for (const id of itens) {
     const botao = document.createElement('button');
     botao.className = 'picto';
     botao.style.setProperty('--c', cor);
+    if (texto) botao.style.setProperty('--t', texto);
     botao.innerHTML = `<img src="img/picto/${id}.webp" alt="" width="200" height="200"><span>${rotulo(id)}</span>`;
-    botao.addEventListener('click', () => adicionar(id, cor));
+    botao.addEventListener('click', () => adicionar(id, cor, texto));
     grade.appendChild(botao);
   }
 }
@@ -96,20 +102,21 @@ function renderFrase() {
     fraseItens.innerHTML = '<span class="frase-vazia">Toque nos pictogramas abaixo…</span>';
     return;
   }
-  for (const { id, cor } of frase) {
+  for (const { id, cor, texto } of frase) {
     const item = document.createElement('div');
     item.className = 'frase-item';
     item.style.setProperty('--c', cor);
+    if (texto) item.style.setProperty('--t', texto);
     item.innerHTML = `<img src="img/picto/${id}.webp" alt=""><span>${rotulo(id)}</span>`;
     fraseItens.appendChild(item);
   }
   fraseItens.scrollLeft = fraseItens.scrollWidth;
 }
 
-function adicionar(id, cor) {
+function adicionar(id, cor, texto) {
   falar(rotulo(id));
   if (frase.length >= MAX_FRASE) return;
-  frase.push({ id, cor });
+  frase.push({ id, cor, texto });
   renderFrase();
 }
 

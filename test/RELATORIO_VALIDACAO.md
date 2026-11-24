@@ -4,6 +4,8 @@ Execução: 03/11/2026. Etapas sem participação de terceiros: testes automatiz
 
 As seções 2 a 7 registram o estado **antes das correções**. O resultado depois de corrigir os defeitos de alta severidade está na seção 11.
 
+**Atualização de 24/11/2026.** O app mudou depois das rodadas descritas abaixo: novo vocabulário fixo (6 categorias, 38 botões), layout de tablet, modo seguro (cadeado com PIN) e remoção do jogo "Cores". As seções 2 a 12 continuam descrevendo o estado de cada rodada, quando o app tinha 5 categorias, 20 botões e 4 jogos. **O estado atual e os números vigentes estão na seção 13.**
+
 **Alcance.** Este relatório mostra se o app funciona como especificado e o que as diretrizes técnicas apontam. Ele não mostra que o app é adequado ou eficaz para pessoas com TEA. Isso depende de avaliação com especialistas e usuários.
 
 **Autoria.** Os testes, as medições e os checklists foram produzidos com assistência de IA (Claude Code). As avaliações das seções 5 a 7 vêm de leitura de código e de testes, sem especialista em acessibilidade. A equipe deve revisá-las e declarar essa assistência conforme as regras da instituição.
@@ -16,7 +18,7 @@ As seções 2 a 7 registram o estado **antes das correções**. O resultado depo
 | Flutter / Dart | 3.38.3 / 3.10.1 |
 | Backend nos testes de tela | Em memória (`fake_cloud_firestore`, `firebase_auth_mocks`) |
 | Regras do Firestore | Emulador local, projeto `demo-falatea` |
-| Dispositivo Android | **Nenhum**: o emulador não inicia porque a virtualização está desligada na BIOS |
+| Dispositivo Android | **Nenhum** na época: o emulador não iniciava com a virtualização desligada na BIOS. Hoje o emulador funciona (seção 13), mas **nenhum celular real foi usado** |
 
 Nenhum teste acessou o Firebase real.
 
@@ -47,7 +49,7 @@ Nenhum teste acessou o Firebase real.
 ## 3. O que foi confirmado como funcionando
 
 - **Jogos (29 de 29):** nos 4 jogos, acerto, erro, pontuação, dica, repetição da palavra e ciclo completo sem repetir fases. As 5 rotinas podem ser concluídas na ordem correta.
-- **Comunicação:** as 5 categorias e os 20 botões fixos aparecem, e cada botão fala a própria palavra. Criar, salvar e excluir botões personalizados funciona.
+- **Comunicação:** as 5 categorias e os 20 botões fixos da época (hoje 6 e 38, ver seção 13) aparecem, e cada botão fala a própria palavra. Criar, salvar e excluir botões personalizados funciona.
 - **Perfis (23 de 23):** criar, editar, excluir, selecionar, isolamento entre perfis e entre contas, e migração de dados locais antigos.
 - **Segurança das regras (30 de 30):** cada conta só acessa os próprios dados. Sem login, ou em caminhos não previstos, o acesso é negado.
 - **Imagens:** toda imagem usada existe com a grafia exata do nome, e toda imagem das pastas de assets é usada.
@@ -97,7 +99,7 @@ Severidade atribuída pelo avaliador, considerando o impacto no uso principal.
 
 - A barra de fala mostra só a última palavra, então não é possível montar uma frase como "quero água".
 - O retorno dos jogos ("Muito bem!", "Quase lá!") é visual; na maioria dos casos não é falado, o que pode limitar quem ainda não lê.
-- Configurações e troca de perfil ficam acessíveis à criança, sem nenhum bloqueio.
+- Configurações e troca de perfil ficam acessíveis à criança, sem nenhum bloqueio. *(Tratado depois pelo modo seguro, seção 13.)*
 
 ## 5. Inspeção: WCAG 2.2 (critérios selecionados, adaptados a app móvel)
 
@@ -333,7 +335,7 @@ Os testes novos incluem a tela de gerenciar perfis vazia (12 de layout e 4 de ac
 | 1.4.10 Reflow | Não atende | Parcial | Sem estouros até 130% de fonte, o limite do app; o critério considera ampliação maior |
 | 4.1.2 Nome, função, valor | Não atende | Atende nas telas testadas | Confirmar com TalkBack |
 
-O critério 1.1.1 segue parcial: a foto do jogo "Qual é?", a foto de "Emoções" e o círculo de "Cores" não são descritos ao leitor de tela. Descrevê-los exige decidir como não entregar a resposta do jogo.
+O critério 1.1.1 segue parcial: a foto do jogo "Qual é?", a foto de "Emoções" e o círculo de "Cores" (jogo depois retirado) não são descritos ao leitor de tela. Descrevê-los exige decidir como não entregar a resposta do jogo.
 
 **Depende de confirmação manual:** os testes automáticos só garantem que os nomes existem. Se o TalkBack os lê bem e se a navegação faz sentido só por áudio, só o roteiro da seção 9 mostra.
 
@@ -374,7 +376,54 @@ A suíte final rodou duas vezes com a mesma lista de reprovações. As regras do
 | D18 Delta E abaixo do critério definido neste trabalho | 2 |
 | D16 Fonte sem uso | 1 |
 
-## 12. Referências
+## 13. Estado atual (24/11/2026)
+
+### O que mudou no app depois das rodadas anteriores
+
+| Mudança | Detalhe |
+|---|---|
+| Vocabulário fixo novo | **38 botões em 6 categorias**: Núcleo (12), Pessoas (5), Necessidades (6), Sentimentos (4), Coisas e lugares (6), Social (5). Substitui as 5 categorias e 20 botões. Pictogramas ARASAAC |
+| Migração de categorias | Botões personalizados de perfis antigos vão para a categoria nova equivalente (Ações → Necessidades, Objetos → Coisas e lugares, Emoções → Sentimentos, Negação → Núcleo). **Ainda não testada com um perfil antigo real** |
+| Layout de tablet | Categorias em blocos coloridos lado a lado, distribuídos em linhas que fecham exatamente (células de 120 a 200 dp). Telas de login, modo, jogos, perfis e configurações têm largura máxima |
+| Modo seguro (cadeado) | PIN de 4 dígitos guardado no aparelho. Com o cadeado ligado, a comunicação esconde voltar, "+" e menu e bloqueia a exclusão por pressão longa; os jogos não voltam ao menu. "Esqueci o PIN" pede a senha da conta. Responde ao ponto de discussão da seção 4 sobre configurações acessíveis à criança |
+| Excluir conta | Passou a exigir a palavra EXCLUIR, além da senha |
+| Celular deitado | Na comunicação, sem barra superior: só as abas de categoria e botões mais densos |
+| Jogo "Cores" retirado | Restam 3 jogos: Qual é?, Emoções e Minha Rotina |
+
+### Resultado da suíte hoje
+
+Executada em 24/11/2026 com `flutter test`, sem alteração nos arquivos de teste desde o último commit.
+
+| Medida | Rodada 3 (seção 11) | Hoje |
+|---|---:|---:|
+| Testes Flutter | 501 | **476** |
+| Passaram | 487 | **462** |
+| Falharam | 13 | **13** |
+| Pulados | 1 | 1 |
+
+**Por que o total caiu de 501 para 476:** a remoção do jogo "Cores" tirou os testes dele (25 testes a menos, a maioria em `jogos_test.dart`, mais os cenários de layout e de rótulos do jogo). Nenhum teste novo falhou e nenhum defeito foi reaberto. **Qualquer menção a 501 testes no texto do TCC deve ser trocada por 476.**
+
+As 13 reprovações são as mesmas da seção 11, todas de acabamento ou de critério definido pelo próprio trabalho:
+
+| Defeito | Reprovações |
+|---|---:|
+| D17 Textos secundários | 4 |
+| D14 Selo e marca de seleção | 3 |
+| D15 Alvos de toque | 3 |
+| D18 Delta E abaixo do critério definido neste trabalho | 2 |
+| D16 Fonte sem uso | 1 |
+
+As regras do Firestore (30 de 30) não foram alteradas nem reexecutadas desde a primeira rodada.
+
+### Ambiente e lacunas
+
+- **Emulador:** o Android Studio passou a executar um emulador (Android 16, API 36) e há um dispositivo virtual de tablet. O app roda neles, e o fluxo de recuperação de senha e de exclusão de conta foi confirmado no emulador. Números de desempenho do emulador não representam um celular real.
+- **Modo seguro:** não tem testes automatizados. Incluí-los mudaria o total de testes acima.
+- **Ainda sem execução em celular real:** TalkBack, voz sem internet, troca de voz sem rede, latência da fala, desempenho (`tool/medir_desempenho.ps1`) e a migração de um perfil antigo com botões personalizados. O roteiro está na seção 9; acrescente a ele: ligar e desligar o cadeado, recuperar o acesso pelo "Esqueci o PIN", e conferir o tablet em pé e deitado.
+- **Avaliação por especialistas e usuários:** não realizada. O vocabulário novo ainda precisa de revisão por especialista.
+- **Logo da abertura:** a tela de abertura ainda usa tamanho fixo de 320.
+
+## 14. Referências
 
 BRITTO, T. C. P.; PIZZOLATO, E. B. GAIA: uma proposta de um guia de recomendações de acessibilidade de interfaces Web com foco em aspectos do Autismo. **Revista Brasileira de Informática na Educação**, v. 26, n. 2, 2018.
 

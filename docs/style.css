@@ -368,7 +368,7 @@ p { margin: 0 0 12px; }
   font-weight: 800;
   cursor: pointer;
 }
-.aba[aria-selected="true"] { background: var(--c); color: #fff; }
+.aba[aria-selected="true"] { background: var(--c); color: var(--t, #fff); }
 
 .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
 .picto {
@@ -380,7 +380,7 @@ p { margin: 0 0 12px; }
   border: 0;
   border-radius: 18px;
   background: var(--c);
-  color: #fff;
+  color: var(--t, #fff);
   font: inherit;
   font-weight: 800;
   font-size: 0.95rem;
