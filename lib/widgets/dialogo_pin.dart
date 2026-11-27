@@ -158,8 +158,9 @@ class DialogoPin {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Text(
-                        'Com o cadeado ligado, a criança só usa os botões. '
-                        'Você vai precisar deste PIN para sair.',
+                        'Com o cadeado ligado, a criança só usa os botões e '
+                        'o app fica fixo na tela (confirme se o Android '
+                        'perguntar). Você vai precisar deste PIN para sair.',
                       ),
                       const SizedBox(height: 12),
                       TextField(

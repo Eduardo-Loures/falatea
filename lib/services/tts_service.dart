@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,6 +25,10 @@ class TtsService extends ChangeNotifier {
   double _tomVoz = 1.0;
   double _volume = 1.0;
   bool _isInitialized = false;
+
+  // Texto que está sendo falado agora e número do pedido mais recente
+  String? _falando;
+  int _pedido = 0;
 
   bool get vozFeminina => _vozFeminina;
 
@@ -72,6 +77,8 @@ class TtsService extends ChangeNotifier {
 
       _tts.setErrorHandler((msg) {
         debugPrint('❌ Erro TTS: $msg');
+        // Em caso de erro o Android não encerra o speak: libera a palavra
+        _falando = null;
       });
 
       _isInitialized = true;
@@ -242,11 +249,21 @@ class TtsService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Se este texto ainda está sendo falado.
+  bool estaFalando(String texto) => _falando == texto;
+
+  /// Fala o texto, interrompendo o anterior. Pedidos do mesmo texto feitos
+  /// antes de a fala terminar são ignorados, para toques repetidos não
+  /// recomeçarem a palavra ("co-co-co-comer").
   Future<void> falar(String texto) async {
     if (texto.trim().isEmpty) {
       debugPrint('⚠️ Texto vazio');
       return;
     }
+    if (estaFalando(texto)) return;
+
+    final pedido = ++_pedido;
+    _falando = texto;
 
     try {
       if (!_isInitialized) {
@@ -256,23 +273,35 @@ class TtsService extends ChangeNotifier {
       }
 
       await _tts.stop();
+      // Outro texto foi pedido enquanto este esperava
+      if (pedido != _pedido) return;
       debugPrint('🔊 Falando: "$texto"');
 
-      final result = await _tts.speak(texto);
+      // No Android, só retorna quando a fala termina ou é interrompida. O
+      // limite de tempo evita que a palavra fique travada se o aviso falhar.
+      final result = await _tts
+          .speak(texto)
+          .timeout(Duration(milliseconds: 5000 + texto.length * 150));
 
       if (result == 1) {
-        debugPrint('✅ Fala iniciada');
+        debugPrint('✅ Fala concluída');
       } else {
         debugPrint('⚠️ Código: $result');
       }
+    } on TimeoutException {
+      debugPrint('⚠️ A voz não avisou o fim da fala');
     } catch (e) {
       debugPrint('❌ Erro ao falar: $e');
       _isInitialized = false;
       await _inicializar();
+    } finally {
+      if (pedido == _pedido) _falando = null;
     }
   }
 
   Future<void> parar() async {
+    _pedido++;
+    _falando = null;
     try {
       await _tts.stop();
     } catch (e) {

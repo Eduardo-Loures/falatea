@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -28,6 +29,9 @@ class MotorVozFalso {
   List<Map<String, String>> vozes = [];
   bool falharAoFalar = false;
 
+  /// Quando definido, "speak" só termina ao completar, como uma fala em curso.
+  Completer<void>? falaEmCurso;
+
   List<String> get falas => [
     for (final c in chamadas)
       if (c.method == 'speak') c.arguments as String,
@@ -48,6 +52,7 @@ class MotorVozFalso {
               if (falharAoFalar) {
                 throw PlatformException(code: 'tts', message: 'falha simulada');
               }
+              await falaEmCurso?.future;
               return 1;
             default:
               return 1;

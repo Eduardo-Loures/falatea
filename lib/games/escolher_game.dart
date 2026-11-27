@@ -85,8 +85,23 @@ class _EscolherPictogramaGameState extends State<EscolherPictogramaGame>
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..repeat(reverse: true);
+  }
 
-    falarPalavraAtual();
+  bool _imagensCarregadas = false;
+
+  // Carrega as figuras de todas as fases antes, para trocar sem atraso
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_imagensCarregadas) return;
+    _imagensCarregadas = true;
+
+    for (final fase in fases) {
+      precacheImage(AssetImage(fase['imagemReal'] as String), context);
+    }
+    for (final pictograma in pictogramas) {
+      precacheImage(AssetImage(pictograma['imagem']!), context);
+    }
   }
 
   Future<void> falarPalavraAtual() async {

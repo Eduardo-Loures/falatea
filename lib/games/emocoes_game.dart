@@ -62,8 +62,20 @@ class _EmocoesGameState extends State<EmocoesGame>
 
       duration: const Duration(milliseconds: 1200),
     )..repeat(reverse: true);
+  }
 
-    falarEmocaoAtual();
+  bool _imagensCarregadas = false;
+
+  // Carrega as figuras de todas as fases antes, para trocar sem atraso
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_imagensCarregadas) return;
+    _imagensCarregadas = true;
+
+    for (final item in [...fases, ...opcoes]) {
+      precacheImage(AssetImage(item['imagem'] as String), context);
+    }
   }
 
   Future<void> falarEmocaoAtual() async {

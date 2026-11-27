@@ -211,7 +211,7 @@ void main() {
     nome: 'Jogo "Qual é?"',
     jogo: EscolherPictogramaGame.new,
     alternativas: palavras,
-    falaAoAbrir: true,
+    falaAoAbrir: false,
     botaoOuvir: 'Ouvir Palavra',
   );
 
@@ -219,7 +219,7 @@ void main() {
     nome: 'Jogo "Emoções"',
     jogo: EmocoesGame.new,
     alternativas: emocoes,
-    falaAoAbrir: true,
+    falaAoAbrir: false,
     botaoOuvir: 'Ouvir Emoção',
   );
 

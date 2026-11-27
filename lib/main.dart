@@ -33,7 +33,11 @@ void main() async {
           ChangeNotifierProvider(create: (_) => PerfilService()),
           ChangeNotifierProvider(create: (_) => TtsService()),
           ChangeNotifierProvider(create: (_) => AcessibilidadeService()),
-          ChangeNotifierProvider(create: (_) => ModoSegurancaService()),
+          // Criado já na abertura, para o app travado voltar a fixar a tela
+          ChangeNotifierProvider(
+            lazy: false,
+            create: (_) => ModoSegurancaService(),
+          ),
         ],
         child: const FalaTEA(),
       ),

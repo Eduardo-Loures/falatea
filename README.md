@@ -34,11 +34,14 @@ Além da comunicação, o app conta com **perfis independentes** (um por crianç
 - **Vocabulário fixo de 38 botões** em 6 categorias (Núcleo, Pessoas, Necessidades, Sentimentos, Coisas e lugares, Social), mais categorias personalizadas criadas pelo usuário.
 - **Botões personalizados** com texto, ícone ou foto da galeria.
 - **Síntese de voz (TTS)** em português do Brasil, com voz masculina/feminina e ajuste de velocidade e tom.
+- **Montagem de frases**: cada palavra é falada ao toque e se acumula na caixa de fala (por exemplo, "Eu quero mais"), fixa no topo da tela. A caixa limpa sozinha 15 segundos após a última palavra ou pelo botão **X**.
+- **Toques repetidos**: enquanto uma palavra está sendo falada, novos toques nela são ignorados, sem recomeçar a fala nem repetir a palavra na caixa. Tocar em outro botão interrompe e fala a nova palavra.
 - **Celular e tablet**, em pé ou deitado: no celular, abas de categoria; no tablet, as categorias aparecem em blocos coloridos lado a lado.
 - **Modo seguro (cadeado)**: com um PIN de 4 dígitos, a criança só usa os botões de fala e os jogos, sem voltar ao menu, criar ou excluir botões nem abrir configurações. "Esqueci o PIN" pede a senha da conta.
+- **App fixo na tela**: ao ligar o cadeado, o app usa a fixação de tela do Android para a criança não sair para outros aplicativos, e volta a se fixar quando é reaberto. O Android pede confirmação e permite soltar pelo gesto do sistema; para exigir o bloqueio de tela do aparelho ao soltar, ative essa opção em "Fixação de apps" nas configurações do Android.
 
 ### Perfis e conta
-- **Autenticação** com e-mail e senha (Firebase Auth), incluindo recuperação de senha.
+- **Autenticação** com e-mail e senha (Firebase Auth), incluindo recuperação de senha. A conta continua conectada ao fechar e reabrir o app.
 - **Exclusão de conta** pelo app: pede a senha e a palavra EXCLUIR, e apaga perfis, categorias e botões. As fotos enviadas ao Cloudinary não são apagadas.
 - **Múltiplos perfis** por conta: cada perfil tem nome, foto, cor e ícone próprios, e mantém seus próprios botões e categorias.
 - **Sincronização na nuvem**: perfis, categorias e botões ficam salvos no Cloud Firestore e as fotos no Cloudinary, então nada se perde ao trocar de aparelho.
@@ -50,7 +53,7 @@ Além da comunicação, o app conta com **perfis independentes** (um por crianç
 | **Emoções** | Reconhecer expressões faciais (feliz, triste, bravo, cansado). |
 | **Minha Rotina** | Colocar em ordem os passos de atividades do dia a dia (escovar os dentes, tomar banho, dormir…). |
 
-Os jogos têm estrelas como recompensa e um botão de ajuda.
+Os jogos têm estrelas como recompensa e um botão de ajuda. Em **Qual é?** e **Emoções**, nada é falado ao entrar: a palavra toca pelo botão de ouvir e, depois de um acerto, na fase seguinte.
 
 ### Acessibilidade
 - **Modo daltonismo**: troca as cores das categorias e dos jogos por uma paleta acessível (baseada em Okabe-Ito).
@@ -104,7 +107,7 @@ O resultado e os defeitos conhecidos estão em [`test/RELATORIO_VALIDACAO.md`](t
 
 ### Pré-requisitos
 
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) instalado e configurado.
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) instalado e configurado. O projeto é compilado com o **Flutter 3.38.3**; com a 3.50.1 o build Android falha, porque ela exige um Gradle mais novo que o do projeto.
 - Um projeto no [Firebase Console](https://console.firebase.google.com/) com **Authentication** (e-mail/senha) e **Cloud Firestore** habilitados.
 - Uma conta no [Cloudinary](https://cloudinary.com) com um *upload preset* do tipo **unsigned**.
 

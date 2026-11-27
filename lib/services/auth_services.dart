@@ -8,6 +8,9 @@ class AuthService extends ChangeNotifier {
 
   // auth só é informado nos testes
   AuthService({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance {
+    // A conta salva no aparelho já está disponível aqui. Sem isto a tela de
+    // abertura via "ninguém logado" e pedia login toda vez.
+    usuario = _auth.currentUser;
     _authCheck();
   }
 

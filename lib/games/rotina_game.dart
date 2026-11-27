@@ -105,6 +105,22 @@ class _RotinaGameState extends State<RotinaGame>
     )..repeat(reverse: true);
   }
 
+  bool _imagensCarregadas = false;
+
+  // Carrega as figuras de todas as rotinas antes, para trocar sem atraso
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_imagensCarregadas) return;
+    _imagensCarregadas = true;
+
+    for (final rotina in rotinas) {
+      for (final passo in rotina['passos'] as List<Map<String, String>>) {
+        precacheImage(AssetImage(imagemDoPasso(passo)), context);
+      }
+    }
+  }
+
   List<Map<String, String>> get passosAtuais =>
       List<Map<String, String>>.from(rotinasEmbaralhadas[faseAtual]['passos']);
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:projeto/services/acessibilidade_service.dart';
 import 'package:projeto/services/tts_service.dart';
@@ -58,6 +60,38 @@ void main() {
       await tts.falar('   ');
 
       expect(voz.falas, isEmpty);
+    });
+
+    test('toques repetidos durante a fala são ignorados', () async {
+      final tts = TtsService();
+      await aguardar();
+      voz.falaEmCurso = Completer<void>();
+
+      final primeira = tts.falar('comer');
+      tts.falar('comer');
+      tts.falar('comer');
+      await aguardar();
+      expect(voz.falas, ['comer']);
+
+      voz.falaEmCurso!.complete();
+      await primeira;
+      await tts.falar('comer');
+      expect(voz.falas, ['comer', 'comer']);
+    });
+
+    test('outra palavra interrompe a que está sendo falada', () async {
+      final tts = TtsService();
+      await aguardar();
+      voz.falaEmCurso = Completer<void>();
+
+      tts.falar('comer');
+      await aguardar();
+      tts.falar('beber');
+      await aguardar();
+
+      expect(voz.falas, ['comer', 'beber']);
+      expect(tts.estaFalando('beber'), isTrue);
+      voz.falaEmCurso!.complete();
     });
 
     test('falha do motor de voz não derruba o app', () async {

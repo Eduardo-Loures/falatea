@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:projeto/models/botao_aac_model.dart';
 import 'package:projeto/pages/home_page.dart';
+import 'package:projeto/pages/modo_page.dart';
 import 'package:projeto/services/perfil_service.dart';
 import 'package:projeto/utils/paleta_acessivel.dart';
 
@@ -114,6 +115,33 @@ void main() {
       await tester.tap(find.byIcon(Icons.clear));
       await avancar(tester, ms: 100);
       expect(find.text('Clique em um botão para falar...'), findsOneWidget);
+
+      await encerrar(tester, ambiente);
+    });
+
+    testWidgets('a barra acumula a frase e limpa sozinha', (tester) async {
+      final ambiente = await abrirHome(tester);
+
+      for (final palavra in ['Eu', 'quero', 'mais']) {
+        await tester.tap(botao(palavra));
+        await avancar(tester, ms: 100);
+      }
+      expect(find.text('Eu quero mais'), findsOneWidget);
+
+      await avancar(tester, ms: 15000);
+      expect(find.text('Clique em um botão para falar...'), findsOneWidget);
+
+      await encerrar(tester, ambiente);
+    });
+
+    testWidgets('a seta volta para a escolha de modo', (tester) async {
+      final ambiente = await abrirHome(tester);
+
+      await tester.tap(find.byTooltip('Voltar para os modos'));
+      await avancar(tester);
+
+      expect(find.byType(ModoPage), findsOneWidget);
+      expect(find.byType(HomePage), findsNothing);
 
       await encerrar(tester, ambiente);
     });

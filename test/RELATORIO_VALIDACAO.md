@@ -4,7 +4,9 @@ Execução: 03/11/2026. Etapas sem participação de terceiros: testes automatiz
 
 As seções 2 a 7 registram o estado **antes das correções**. O resultado depois de corrigir os defeitos de alta severidade está na seção 11.
 
-**Atualização de 24/11/2026.** O app mudou depois das rodadas descritas abaixo: novo vocabulário fixo (6 categorias, 38 botões), layout de tablet, modo seguro (cadeado com PIN) e remoção do jogo "Cores". As seções 2 a 12 continuam descrevendo o estado de cada rodada, quando o app tinha 5 categorias, 20 botões e 4 jogos. **O estado atual e os números vigentes estão na seção 13.**
+**Atualização de 24/11/2026.** O app mudou depois das rodadas descritas abaixo: novo vocabulário fixo (6 categorias, 38 botões), layout de tablet, modo seguro (cadeado com PIN) e remoção do jogo "Cores". As seções 2 a 12 continuam descrevendo o estado de cada rodada, quando o app tinha 5 categorias, 20 botões e 4 jogos. **O estado atual e os números vigentes estão na seção 14.**
+
+**Atualização de 26/11/2026.** Nova rodada de mudanças no app: fixação de tela no modo seguro, toques repetidos, montagem de frases, jogos sem fala na entrada, fotos menores, conta mantida conectada e rota da seta de voltar.
 
 **Alcance.** Este relatório mostra se o app funciona como especificado e o que as diretrizes técnicas apontam. Ele não mostra que o app é adequado ou eficaz para pessoas com TEA. Isso depende de avaliação com especialistas e usuários.
 
@@ -376,7 +378,7 @@ A suíte final rodou duas vezes com a mesma lista de reprovações. As regras do
 | D18 Delta E abaixo do critério definido neste trabalho | 2 |
 | D16 Fonte sem uso | 1 |
 
-## 13. Estado atual (24/11/2026)
+## 13. Estado em 24/11/2026
 
 ### O que mudou no app depois das rodadas anteriores
 
@@ -390,11 +392,11 @@ A suíte final rodou duas vezes com a mesma lista de reprovações. As regras do
 | Celular deitado | Na comunicação, sem barra superior: só as abas de categoria e botões mais densos |
 | Jogo "Cores" retirado | Restam 3 jogos: Qual é?, Emoções e Minha Rotina |
 
-### Resultado da suíte hoje
+### Resultado da suíte em 24/11/2026
 
 Executada em 24/11/2026 com `flutter test`, sem alteração nos arquivos de teste desde o último commit.
 
-| Medida | Rodada 3 (seção 11) | Hoje |
+| Medida | Rodada 3 (seção 11) | 24/11/2026 |
 |---|---:|---:|
 | Testes Flutter | 501 | **476** |
 | Passaram | 487 | **462** |
@@ -423,7 +425,85 @@ As regras do Firestore (30 de 30) não foram alteradas nem reexecutadas desde a 
 - **Avaliação por especialistas e usuários:** não realizada. O vocabulário novo ainda precisa de revisão por especialista.
 - **Logo da abertura:** a tela de abertura ainda usa tamanho fixo de 320.
 
-## 14. Referências
+## 14. Estado atual (26/11/2026)
+
+### O que mudou
+
+| Mudança | Detalhe |
+|---|---|
+| Fixação de tela | Com o cadeado ligado, o app usa a fixação de tela do Android e volta a se fixar quando é reaberto. Solta ao desativar o cadeado |
+| Toques repetidos | Toques na palavra que está sendo falada são ignorados. Outro botão interrompe e fala a nova palavra |
+| Montagem de frases | A caixa de fala acumula as palavras, fica fixa no topo, limpa sozinha 15 s após a última palavra e tem botão de limpar. Responde ao primeiro ponto de discussão da seção 4 e à observação sobre a barra de fala na heurística 3 (seção 6) |
+| Jogos | "Qual é?" e "Emoções" não falam ao entrar; a fala na troca de fase continua. Os três jogos carregam as figuras ao abrir |
+| Fotos menores | 8 fotos reduzidas para no máximo 900 px: de cerca de 24 MB para 1,5 MB |
+| Conta mantida conectada | **Defeito corrigido:** a tela de abertura pedia login a cada abertura, mesmo com a conta conectada |
+| Seta de voltar | Na comunicação, volta para "Escolha um modo", e não mais para a seleção de perfil |
+
+### Resultado da suíte
+
+Executada em 26/11/2026 com `flutter test` (Flutter 3.38.3).
+
+| Medida | 24/11/2026 | 26/11/2026 |
+|---|---:|---:|
+| Testes Flutter | 476 | **484** |
+| Passaram | 462 | **470** |
+| Falharam | 13 | **13** |
+| Pulados | 1 | 1 |
+| Regras do Firestore (reexecutadas em 26/11) | não reexecutadas | **30 de 30** |
+| Total com as regras | 506 | **514** (500 passaram, 13 falharam, 1 pulado) |
+
+| Conjunto | Testes | Passaram | Falharam | Pulados |
+|---|---:|---:|---:|---:|
+| Modelos de dados | 13 | 13 | 0 | 0 |
+| Serviço de perfis, categorias e botões | 29 | 29 | 0 | 0 |
+| Autenticação | 17 | 17 | 0 | 0 |
+| Voz e preferências de acessibilidade | 21 | 21 | 0 | 0 |
+| Modo seguro (fixação de tela) | 2 | 2 | 0 | 0 |
+| Imagens e fontes empacotadas | 6 | 5 | 1 | 0 |
+| Cores: contraste e daltonismo simulado | 18 | 13 | 5 | 0 |
+| Jogos | 21 | 21 | 0 | 0 |
+| Prancha de comunicação | 22 | 22 | 0 | 0 |
+| Categorias e daltonismo | 9 | 9 | 0 | 0 |
+| Abertura do app | 2 | 2 | 0 | 0 |
+| Login, cadastro e avisos | 30 | 30 | 0 | 0 |
+| Exclusão de conta | 6 | 6 | 0 | 0 |
+| Diretrizes de acessibilidade por tela | 71 | 63 | 7 | 1 |
+| Rótulos para leitor de tela | 13 | 13 | 0 | 0 |
+| Layout (tamanhos de tela e escalas de fonte) | 204 | 204 | 0 | 0 |
+| **Subtotal Flutter** | **484** | **470** | **13** | **1** |
+| Regras do Firestore | 30 | 30 | 0 | 0 |
+| **Total** | **514** | **500** | **13** | **1** |
+
+**Os 8 testes novos** cobrem os toques repetidos (2), a frase acumulada e a limpeza automática (1), a seta de voltar (1), a fixação de tela (2) e a abertura com e sem conta conectada (2). Os testes dos jogos foram ajustados para não esperar fala na entrada. **Qualquer menção a 476 ou 501 testes no texto do TCC deve ser trocada por 484.**
+
+As 13 reprovações são as mesmas das seções 11 e 13: D17 (4), D14 (3), D15 (3), D18 (2) e D16 (1).
+
+### Outras medidas
+
+| Medida | Antes | 26/11/2026 |
+|---|---:|---:|
+| APK release universal | 85,6 MB (após a 1ª rodada de correções) | **59,3 MB** |
+| `flutter analyze` | 2 avisos (primeira rodada) | 1 aviso, sobre a API depreciada `fetchSignInMethodsForEmail` |
+
+O defeito D16 está **parcialmente** resolvido: as fotos foram reduzidas (a tabela de memória da seção 7 descreve as imagens antigas), mas a fonte sem uso `WDXLLubrifontTC` continua no pacote.
+
+### Verificado no emulador (Pixel 5)
+
+- **Fixação de tela:** o app ficou fixo ao ligar o cadeado, os gestos de início e de apps recentes não saíram dele, e a fixação voltou ao reabrir.
+- **Toques repetidos:** 6 toques seguidos geraram uma fala (conferida nos registros do app) e uma palavra na caixa.
+- **Frase:** acumulou, permaneceu visível ao rolar e limpou sozinha.
+- **Jogos:** "Qual é?" e "Emoções" abriram sem fala, com as figuras visíveis cerca de 1 segundo depois.
+- **Login:** o app reabriu na escolha de modo, sem pedir senha.
+
+### Limites e lacunas
+
+- **Fixação de tela:** o Android pede confirmação e permite soltar o app pelo gesto do sistema. Exigir o bloqueio de tela ao soltar depende de uma configuração do aparelho. Um bloqueio total exigiria um dispositivo gerenciado.
+- **Não conferidos no emulador:** soltar a tela ao digitar o PIN, a seta de voltar (coberta por teste automatizado), "Minha Rotina", tablet e tela deitada.
+- **Áudio:** ninguém ouviu a fala nesta rodada.
+- **Celular real:** segue sem execução. Acrescente ao roteiro da seção 9: soltar a fixação pelo gesto do aparelho e pelo PIN, tocar várias vezes no mesmo botão ouvindo o resultado e conferir se 15 s é um tempo adequado para a limpeza.
+- **Versão do Flutter:** com a 3.50.1, o build Android falha, porque ela exige um Gradle mais novo que o do projeto.
+
+## 15. Referências
 
 BRITTO, T. C. P.; PIZZOLATO, E. B. GAIA: uma proposta de um guia de recomendações de acessibilidade de interfaces Web com foco em aspectos do Autismo. **Revista Brasileira de Informática na Educação**, v. 26, n. 2, 2018.
 

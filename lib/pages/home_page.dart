@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:projeto/models/botao_aac_model.dart';
 import 'package:projeto/pages/configuracoes_page.dart';
+import 'package:projeto/pages/modo_page.dart';
 import 'package:projeto/pages/selecao_perfil_page.dart';
 import 'package:projeto/services/acessibilidade_service.dart';
 import 'package:projeto/services/auth_services.dart';
@@ -14,6 +15,7 @@ import 'package:projeto/utils/icones_app.dart';
 import 'package:projeto/utils/paleta_acessivel.dart';
 import 'package:projeto/widgets/avisos.dart';
 import 'package:provider/provider.dart';
+import 'dart:async';
 import 'dart:io';
 import 'dart:collection';
 
@@ -42,7 +44,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   Orientation? _currentOrientation;
   final ScrollController _scrollController = ScrollController();
   final Map<String, GlobalKey> _categoryKeys = {};
-  String _textoFalado = '';
+
+  // Palavras acumuladas na caixa de fala, na ordem dos toques
+  final List<String> _frase = [];
+  Timer? _timerLimparFrase;
+  static const _tempoParaLimpar = Duration(seconds: 15);
 
   //Categorias Fixas
   final Set<String> categoriasFixas = {
@@ -200,6 +206,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         _onAcessibilidadeServiceChanged,
       );
     } catch (_) {}
+    _timerLimparFrase?.cancel();
     tabController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -450,16 +457,21 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   // MANIPULAÇÃO DE FALA
   void falarPalavra(String palavra) {
-    setState(() {
-      _textoFalado = palavra;
-    });
-    context.read<TtsService>().falar(palavra);
+    final tts = context.read<TtsService>();
+    // Toque repetido antes de a palavra terminar: não fala nem acumula
+    if (tts.estaFalando(palavra)) return;
+
+    setState(() => _frase.add(palavra));
+    // Cada palavra nova reinicia a contagem para a caixa limpar sozinha
+    _timerLimparFrase?.cancel();
+    _timerLimparFrase = Timer(_tempoParaLimpar, _limparTexto);
+    tts.falar(palavra);
   }
 
   void _limparTexto() {
-    setState(() {
-      _textoFalado = '';
-    });
+    _timerLimparFrase?.cancel();
+    if (!mounted) return;
+    setState(_frase.clear);
   }
 
   // GERENCIAMENTO DE BOTÕES PERSONALIZADOS
@@ -1175,16 +1187,15 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                       IconButton(
                                         icon: const Icon(Icons.arrow_back),
                                         onPressed: () {
-                                          Navigator.pushReplacement(
+                                          Navigator.pushAndRemoveUntil(
                                             context,
                                             MaterialPageRoute(
-                                              builder:
-                                                  (_) =>
-                                                      const SelecaoPerfilPage(),
+                                              builder: (_) => const ModoPage(),
                                             ),
+                                            (_) => false,
                                           );
                                         },
-                                        tooltip: 'Voltar para seleção',
+                                        tooltip: 'Voltar para os modos',
                                       ),
                                     if (cadeadoVisivel) const BotaoCadeado(),
                                   ],
@@ -1355,107 +1366,114 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       ),
                     ),
             body: envolverCorpo(
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final orientation = MediaQuery.of(context).orientation;
-                  final tablet = _ehTablet(context);
+              _comBarraFala(
+                isLandscape ? Orientation.landscape : Orientation.portrait,
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final orientation = MediaQuery.of(context).orientation;
+                    final tablet = _ehTablet(context);
 
-                  // Tablet: categorias lado a lado, em vez de uma por linha
-                  if (tablet) {
-                    return _buildCategoriasTablet(orientation, modoDaltonismo);
-                  }
+                    // Tablet: categorias lado a lado, em vez de uma por linha
+                    if (tablet) {
+                      return _buildCategoriasTablet(modoDaltonismo);
+                    }
 
-                  final crossAxisCount = _colunas(
-                    constraints.maxWidth - 16,
-                    orientation,
-                    tablet,
-                  );
+                    final crossAxisCount = _colunas(
+                      constraints.maxWidth - 16,
+                      orientation,
+                      tablet,
+                    );
 
-                  return ListView.builder(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.only(bottom: 20),
-                    itemCount: categorias.length + 1, // +1 para barra de fala
-                    itemBuilder: (context, index) {
-                      if (index == 0) {
-                        return _buildBarraFala(orientation);
-                      }
+                    return ListView.builder(
+                      controller: _scrollController,
+                      padding: const EdgeInsets.only(bottom: 20),
+                      itemCount: categorias.length,
+                      itemBuilder: (context, index) {
+                        final categoria = categorias.keys.elementAt(index);
+                        final botoes = categorias[categoria]!;
 
-                      final categoria = categorias.keys.elementAt(index - 1);
-                      final botoes = categorias[categoria]!;
-
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildTituloCategoria(categoria, orientation),
-                          botoes.isEmpty
-                              ? _buildCategoriaVazia()
-                              : Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8.0,
-                                ),
-                                child: ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    minHeight: 0,
-                                    maxHeight: double.infinity,
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildTituloCategoria(categoria, orientation),
+                            botoes.isEmpty
+                                ? _buildCategoriaVazia()
+                                : Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8.0,
                                   ),
-                                  child: LayoutBuilder(
-                                    builder: (context, box) {
-                                      return GridView.builder(
-                                        padding: EdgeInsets.zero,
-                                        gridDelegate:
-                                            SliverGridDelegateWithFixedCrossAxisCount(
-                                              crossAxisCount: crossAxisCount,
-                                              childAspectRatio: _proporcao(
-                                                orientation,
-                                                tablet,
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      minHeight: 0,
+                                      maxHeight: double.infinity,
+                                    ),
+                                    child: LayoutBuilder(
+                                      builder: (context, box) {
+                                        return GridView.builder(
+                                          padding: EdgeInsets.zero,
+                                          gridDelegate:
+                                              SliverGridDelegateWithFixedCrossAxisCount(
+                                                crossAxisCount: crossAxisCount,
+                                                childAspectRatio: _proporcao(
+                                                  orientation,
+                                                  tablet,
+                                                ),
+                                                crossAxisSpacing:
+                                                    tablet
+                                                        ? 8
+                                                        : (orientation ==
+                                                                Orientation
+                                                                    .portrait
+                                                            ? 10
+                                                            : 6),
+                                                mainAxisSpacing:
+                                                    tablet
+                                                        ? 8
+                                                        : (orientation ==
+                                                                Orientation
+                                                                    .portrait
+                                                            ? 10
+                                                            : 6),
                                               ),
-                                              crossAxisSpacing:
-                                                  tablet
-                                                      ? 8
-                                                      : (orientation ==
-                                                              Orientation
-                                                                  .portrait
-                                                          ? 10
-                                                          : 6),
-                                              mainAxisSpacing:
-                                                  tablet
-                                                      ? 8
-                                                      : (orientation ==
-                                                              Orientation
-                                                                  .portrait
-                                                          ? 10
-                                                          : 6),
-                                            ),
-                                        itemCount: botoes.length,
-                                        shrinkWrap: true,
-                                        physics:
-                                            const NeverScrollableScrollPhysics(),
-                                        itemBuilder:
-                                            (_, i) => _buildBotaoComunicacao(
-                                              botoes[i],
-                                              orientation,
-                                              _corDoBotao(
-                                                categoria,
+                                          itemCount: botoes.length,
+                                          shrinkWrap: true,
+                                          physics:
+                                              const NeverScrollableScrollPhysics(),
+                                          itemBuilder:
+                                              (_, i) => _buildBotaoComunicacao(
                                                 botoes[i],
-                                                modoDaltonismo,
+                                                orientation,
+                                                _corDoBotao(
+                                                  categoria,
+                                                  botoes[i],
+                                                  modoDaltonismo,
+                                                ),
+                                                tablet: tablet,
                                               ),
-                                              tablet: tablet,
-                                            ),
-                                      );
-                                    },
+                                        );
+                                      },
+                                    ),
                                   ),
                                 ),
-                              ),
-                        ],
-                      );
-                    },
-                  );
-                },
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
             ),
           ),
         );
       },
+    );
+  }
+
+  // A caixa de fala fica fixa no topo, para a frase continuar visível
+  // enquanto a criança rola até os próximos botões
+  Widget _comBarraFala(Orientation orientation, Widget botoes) {
+    return Column(
+      children: [_buildBarraFala(orientation), Expanded(child: botoes)],
     );
   }
 
@@ -1468,34 +1486,50 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               : const EdgeInsets.fromLTRB(8, 4, 8, 2),
       padding: EdgeInsets.symmetric(
         horizontal: 16.0,
-        vertical: orientation == Orientation.portrait ? 12.0 : 4.0,
+        vertical: orientation == Orientation.portrait ? 4.0 : 0.0,
       ),
       decoration: BoxDecoration(
         color: Colors.white60,
         border: Border.all(color: Colors.grey[400]!),
         borderRadius: BorderRadius.circular(8.0),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              _textoFalado.isEmpty
-                  ? 'Clique em um botão para falar...'
-                  : _textoFalado,
-              style: TextStyle(
-                fontSize: orientation == Orientation.portrait ? 18 : 16,
-                fontWeight: FontWeight.w500,
-                color: _textoFalado.isEmpty ? Colors.grey[600] : Colors.black87,
+      // Altura mínima fixa: a tela não "pula" quando o botão de limpar surge
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: orientation == Orientation.portrait ? 48 : 40,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              // Frase longa rola de lado, mostrando sempre a última palavra
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  reverse: true,
+                  child: Text(
+                    _frase.isEmpty
+                        ? 'Clique em um botão para falar...'
+                        : _frase.join(' '),
+                    style: TextStyle(
+                      fontSize: orientation == Orientation.portrait ? 18 : 16,
+                      fontWeight: FontWeight.w500,
+                      color: _frase.isEmpty ? Colors.grey[600] : Colors.black87,
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-          if (_textoFalado.isNotEmpty)
-            IconButton(
-              onPressed: _limparTexto,
-              tooltip: 'Limpar',
-              icon: Icon(Icons.clear, color: Colors.grey[600]),
-            ),
-        ],
+            if (_frase.isNotEmpty)
+              IconButton(
+                onPressed: _limparTexto,
+                tooltip: 'Limpar',
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                icon: Icon(Icons.clear, color: Colors.grey[600]),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -1591,13 +1625,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   // em linhas que fecham a largura da tela. Todos os blocos tentam ter a mesma
   // altura (2 linhas de botões) e o programa escolhe quais ficam juntos em
   // cada linha, para os botões crescerem pouco e não sobrar espaço.
-  Widget _buildCategoriasTablet(Orientation orientation, bool modoDaltonismo) {
+  Widget _buildCategoriasTablet(bool modoDaltonismo) {
     return SingleChildScrollView(
       controller: _scrollController,
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(
         children: [
-          _buildBarraFala(orientation),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: LayoutBuilder(
