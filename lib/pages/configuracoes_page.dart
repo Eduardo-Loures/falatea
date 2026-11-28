@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:projeto/models/perfil_model.dart';
+import 'package:projeto/pages/ajuda_pictogramas_page.dart';
 import 'package:projeto/pages/selecao_perfil_page.dart';
 import 'package:projeto/services/acessibilidade_service.dart';
 import 'package:projeto/services/auth_services.dart';
@@ -72,6 +73,22 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
 
             //AÇÕES
             _buildSecaoHeader('Ações', Icons.settings),
+
+            //Passo a passo do ARASAAC
+            _buildBotaoAcao(
+              icon: Icons.add_photo_alternate,
+              titulo: 'Mais pictogramas',
+              subtitulo: 'Como baixar figuras no site do ARASAAC',
+              cor: Colors.indigo,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const AjudaPictogramasPage(),
+                  ),
+                );
+              },
+            ),
 
             //Gerenciar categorias
             _buildBotaoAcao(
@@ -318,31 +335,15 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Column(
         children: [
-          // Tipo de Voz
-          SwitchListTile(
-            secondary: Icon(
-              ttsService.vozFeminina ? Icons.woman : Icons.man,
-              color:
-                  ttsService.vozFeminina ? Colors.pink[400] : Colors.blue[400],
-              size: 30,
-            ),
-            title: const Text(
-              'Tipo de Voz',
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-            subtitle: Text(
-              ttsService.vozFeminina ? 'Voz Feminina' : 'Voz Masculina',
-              style: TextStyle(
-                color:
-                    ttsService.vozFeminina
-                        ? Colors.pink[700]
-                        : Colors.blue[700],
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            value: ttsService.vozFeminina,
-            onChanged: (valor) {
-              ttsService.alternarVoz();
+          // Tipo de Voz: escolha entre duas opções, não um liga/desliga
+          _buildOpcoesVoz<bool>(
+            icone: Icons.record_voice_over,
+            titulo: 'Tipo de voz',
+            opcoes: const {'Feminina': true, 'Masculina': false},
+            icones: const {true: Icons.woman, false: Icons.man},
+            valor: ttsService.vozFeminina,
+            onSelecionar: (feminina) {
+              if (feminina != ttsService.vozFeminina) ttsService.alternarVoz();
             },
           ),
 
@@ -354,10 +355,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
             titulo: 'Velocidade',
             opcoes: TtsService.velocidades,
             valor: ttsService.velocidadeFala,
-            onSelecionar: (valor) async {
-              await ttsService.setVelocidade(valor);
-              ttsService.testarVoz();
-            },
+            onSelecionar: ttsService.setVelocidade,
           ),
 
           const Divider(height: 1),
@@ -368,10 +366,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
             titulo: 'Tom',
             opcoes: TtsService.tons,
             valor: ttsService.tomVoz,
-            onSelecionar: (valor) async {
-              await ttsService.setTom(valor);
-              ttsService.testarVoz();
-            },
+            onSelecionar: ttsService.setTom,
           ),
 
           const Divider(height: 1),
@@ -406,12 +401,13 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
     );
   }
 
-  Widget _buildOpcoesVoz({
+  Widget _buildOpcoesVoz<T>({
     required IconData icone,
     required String titulo,
-    required Map<String, double> opcoes,
-    required double valor,
-    required ValueChanged<double> onSelecionar,
+    required Map<String, T> opcoes,
+    required T valor,
+    required ValueChanged<T> onSelecionar,
+    Map<T, IconData> icones = const {},
   }) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -428,11 +424,18 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
-            child: SegmentedButton<double>(
+            child: SegmentedButton<T>(
               showSelectedIcon: false,
               segments: [
                 for (final opcao in opcoes.entries)
-                  ButtonSegment(value: opcao.value, label: Text(opcao.key)),
+                  ButtonSegment(
+                    value: opcao.value,
+                    label: Text(opcao.key),
+                    icon:
+                        icones.containsKey(opcao.value)
+                            ? Icon(icones[opcao.value])
+                            : null,
+                  ),
               ],
               selected: {valor},
               onSelectionChanged: (selecao) => onSelecionar(selecao.first),

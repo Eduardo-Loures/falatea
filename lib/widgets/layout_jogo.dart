@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:projeto/widgets/grade_preenchida.dart';
 
 /// Layout comum dos jogos: nada é cortado em telas pequenas ou na horizontal.
 /// Em pé, a tela inteira rola. Deitado, a pergunta fica ao lado das respostas.
@@ -8,7 +9,7 @@ import 'package:flutter/material.dart';
 class LayoutJogo extends StatelessWidget {
   final Widget cabecalho;
   final int itemCount;
-  final SliverGridDelegate gridDelegate;
+  final SliverGridDelegateWithFixedCrossAxisCount gridDelegate;
   final IndexedWidgetBuilder itemBuilder;
 
   const LayoutJogo({
@@ -27,15 +28,12 @@ class LayoutJogo extends StatelessWidget {
   /// Ajusta a proporção das células para que todas as linhas caibam na altura
   /// disponível. Só cresce até [_limiteAjuste] vezes a proporção original, para
   /// o conteúdo da célula (imagem + texto) não ser espremido.
-  SliverGridDelegate _ajustar(
-    SliverGridDelegate original,
+  SliverGridDelegateWithFixedCrossAxisCount _ajustar(
+    SliverGridDelegateWithFixedCrossAxisCount original,
     double largura,
     double altura,
   ) {
-    if (original is! SliverGridDelegateWithFixedCrossAxisCount ||
-        itemCount == 0) {
-      return original;
-    }
+    if (itemCount == 0) return original;
 
     final colunas = original.crossAxisCount;
     final linhas = (itemCount / colunas).ceil();
@@ -61,6 +59,25 @@ class LayoutJogo extends StatelessWidget {
   }
 
   static const double _limiteAjuste = 1.8;
+
+  /// Grade em que as linhas incompletas se alargam, sem deixar buracos
+  Widget _grade(SliverGridDelegateWithFixedCrossAxisCount d) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final larguraCelula =
+            (box.maxWidth - d.crossAxisSpacing * (d.crossAxisCount - 1)) /
+            d.crossAxisCount;
+        return GradePreenchida(
+          colunas: d.crossAxisCount,
+          alturaLinha: larguraCelula / d.childAspectRatio,
+          espaco: d.crossAxisSpacing,
+          children: [
+            for (var i = 0; i < itemCount; i++) itemBuilder(context, i),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -95,17 +112,13 @@ class LayoutJogo extends StatelessWidget {
                     const SizedBox(width: 16),
                     Expanded(
                       flex: 3,
-                      child: GridView.builder(
+                      child: SingleChildScrollView(
                         // Folga para a sombra e o brilho da dica não serem
                         // cortados
                         padding: const EdgeInsets.all(_folgaGrade),
-                        itemCount: itemCount,
-                        gridDelegate: _ajustar(
-                          gridDelegate,
-                          larguraGrade,
-                          alturaGrade,
+                        child: _grade(
+                          _ajustar(gridDelegate, larguraGrade, alturaGrade),
                         ),
-                        itemBuilder: itemBuilder,
                       ),
                     ),
                   ],
@@ -125,13 +138,7 @@ class LayoutJogo extends StatelessWidget {
                 children: [
                   cabecalho,
                   const SizedBox(height: 12),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: itemCount,
-                    gridDelegate: gridDelegate,
-                    itemBuilder: itemBuilder,
-                  ),
+                  _grade(gridDelegate),
                 ],
               ),
             ),

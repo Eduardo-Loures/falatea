@@ -141,8 +141,6 @@ class _EscolherPictogramaGameState extends State<EscolherPictogramaGame>
         fasesEmbaralhadas.shuffle(Random());
       }
     });
-
-    falarPalavraAtual();
   }
 
   Future<void> mostrarResultado(bool acertou) async {

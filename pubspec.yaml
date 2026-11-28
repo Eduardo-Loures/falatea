@@ -19,6 +19,9 @@ dependencies:
   provider: ^6.1.2
   flutter_tts: ^4.2.2
   image_picker: ^1.0.4
+  url_launcher: ^6.3.2
+  # Fixado: versões mais novas exigem Android Gradle Plugin 8.9.1
+  url_launcher_android: 6.3.17
 
 dev_dependencies:
   flutter_test:
@@ -39,8 +42,3 @@ flutter:
     - assets/jogos/
     - assets/jogos/emocoes/
     - assets/jogos/rotina/
-
-  fonts:
-    - family: WDXLLubrifontTC-Regular
-      fonts:
-        - asset: assets/fonts/WDXLLubrifontTC-Regular.ttf

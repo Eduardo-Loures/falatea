@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:projeto/models/classe_palavra.dart';
 
-/// Paletas de cor do modo daltonismo (baseadas na Okabe-Ito)
+/// Cores dos botões (chave de Fitzgerald) e dos seletores. Os seletores do
+/// modo daltonismo são baseados na Okabe-Ito.
 class PaletaAcessivel {
   PaletaAcessivel._();
 
@@ -64,24 +66,55 @@ class PaletaAcessivel {
   static Color paraDaltonismo(Color cor) =>
       _equivalentesDaltonismo[cor.toARGB32()] ?? cor;
 
+  /// Chave de Fitzgerald modificada, o padrão de cores da CAA
+  static const Map<ClassePalavra, Color> fitzgeraldPadrao = {
+    ClassePalavra.pessoa: Color(0xFFFFEB3B), // amarelo
+    ClassePalavra.verbo: Color(0xFF66BB6A), // verde
+    ClassePalavra.substantivo: Color(0xFFFFA726), // laranja
+    ClassePalavra.descritor: Color(0xFF64B5F6), // azul
+    ClassePalavra.social: Color(0xFFF48FB1), // rosa
+    ClassePalavra.negacao: Color(0xFFEF5350), // vermelho
+    ClassePalavra.pergunta: Color(0xFFBA68C8), // roxo
+    ClassePalavra.outra: Color(0xFFFFFFFF), // branco
+  };
+
+  /// A mesma chave no modo daltonismo: cada classe mantém o nome da cor, com
+  /// brilho ajustado para continuar distinta nos três tipos de daltonismo
+  static const Map<ClassePalavra, Color> fitzgeraldDaltonismo = {
+    ClassePalavra.pessoa: Color(0xFFF3D62B), // amarelo
+    ClassePalavra.verbo: Color(0xFF0F7251), // verde escuro
+    ClassePalavra.substantivo: Color(0xFFFA9F5F), // laranja claro
+    ClassePalavra.descritor: Color(0xFF63A0FB), // azul
+    ClassePalavra.social: Color(0xFFFA58AB), // rosa
+    ClassePalavra.negacao: Color(0xFFC22409), // vermelho escuro
+    ClassePalavra.pergunta: Color(0xFFAC0BFC), // roxo
+    ClassePalavra.outra: Color(0xFFFFFFFF), // branco
+  };
+
+  static Color corDaClasse(ClassePalavra classe, bool daltonismo) =>
+      (daltonismo ? fitzgeraldDaltonismo : fitzgeraldPadrao)[classe]!;
+
+  /// Classe predominante de cada categoria fixa: cor do bloco e dos botões sem
+  /// classe definida. O Núcleo mistura classes, por isso é neutro.
+  static const Map<String, ClassePalavra> classeDasCategoriasFixas = {
+    'Núcleo': ClassePalavra.outra,
+    'Pessoas': ClassePalavra.pessoa,
+    'Necessidades': ClassePalavra.verbo,
+    'Sentimentos': ClassePalavra.descritor,
+    'Coisas e lugares': ClassePalavra.substantivo,
+    'Social': ClassePalavra.social,
+  };
+
   /// Cores padrão das categorias fixas
-  static const Map<String, Color> categoriasFixasPadrao = {
-    'Núcleo': Colors.amber,
-    'Pessoas': Colors.orange,
-    'Necessidades': Colors.green,
-    'Sentimentos': Colors.pink,
-    'Coisas e lugares': Colors.blue,
-    'Social': Colors.purple,
+  static final Map<String, Color> categoriasFixasPadrao = {
+    for (final e in classeDasCategoriasFixas.entries)
+      e.key: corDaClasse(e.value, false),
   };
 
   /// Cores das categorias fixas no modo daltonismo
-  static const Map<String, Color> categoriasFixasDaltonismo = {
-    'Núcleo': Color(0xFFF0E442), // amarelo
-    'Pessoas': Color(0xFFD55E00), // vermelho-alaranjado
-    'Necessidades': Color(0xFF785EF0), // roxo
-    'Sentimentos': Color(0xFFCC79A7), // roxo-avermelhado
-    'Coisas e lugares': Color(0xFF0072B2), // azul
-    'Social': Color(0xFF009E73), // verde-azulado
+  static final Map<String, Color> categoriasFixasDaltonismo = {
+    for (final e in classeDasCategoriasFixas.entries)
+      e.key: corDaClasse(e.value, true),
   };
 
   /// Cores dos seletores no modo daltonismo

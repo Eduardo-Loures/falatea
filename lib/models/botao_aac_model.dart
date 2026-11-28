@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:projeto/models/classe_palavra.dart';
 import 'package:projeto/utils/icones_app.dart';
 
 /// Classe que representa um botão de comunicação AAC com serialização
@@ -11,6 +12,8 @@ class BotaoAAC {
   final String? imagePath; // Caminho da imagem (assets ou arquivo local)
   final Color color; // Cor de fundo do botão
   final bool isFixo; // Se true, não pode ser excluído
+  // Define a cor pela chave de Fitzgerald; nula em botões antigos
+  final ClassePalavra? classe;
 
   BotaoAAC(
     this.label,
@@ -18,6 +21,7 @@ class BotaoAAC {
     this.color, {
     this.imagePath,
     this.isFixo = false,
+    this.classe,
   });
 
   /// Converte o botão para JSON para salvar no SharedPreferences
@@ -28,6 +32,7 @@ class BotaoAAC {
       'imagePath': imagePath,
       'colorValue': color.toARGB32(),
       'isFixo': isFixo,
+      if (classe != null) 'classe': classe!.name,
     };
   }
 
@@ -44,6 +49,7 @@ class BotaoAAC {
       Color(json['colorValue'] as int),
       imagePath: json['imagePath'] as String?,
       isFixo: json['isFixo'] as bool? ?? false,
+      classe: ClassePalavra.porNome(json['classe'] as String?),
     );
   }
 
@@ -54,6 +60,7 @@ class BotaoAAC {
     String? imagePath,
     Color? color,
     bool? isFixo,
+    ClassePalavra? classe,
   }) {
     return BotaoAAC(
       label ?? this.label,
@@ -61,6 +68,7 @@ class BotaoAAC {
       color ?? this.color,
       imagePath: imagePath ?? this.imagePath,
       isFixo: isFixo ?? this.isFixo,
+      classe: classe ?? this.classe,
     );
   }
 
@@ -77,7 +85,8 @@ class BotaoAAC {
         other.icon == icon &&
         other.imagePath == imagePath &&
         other.color == color &&
-        other.isFixo == isFixo;
+        other.isFixo == isFixo &&
+        other.classe == classe;
   }
 
   @override
@@ -86,6 +95,7 @@ class BotaoAAC {
         icon.hashCode ^
         imagePath.hashCode ^
         color.hashCode ^
-        isFixo.hashCode;
+        isFixo.hashCode ^
+        classe.hashCode;
   }
 }

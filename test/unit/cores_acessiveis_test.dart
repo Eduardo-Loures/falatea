@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:projeto/models/classe_palavra.dart';
 import 'package:projeto/utils/paleta_acessivel.dart';
 
 /// Contraste: fórmula da WCAG 2.2 (critérios 1.4.3 e 1.4.11).
@@ -141,6 +142,10 @@ const seletorPerfilPadrao = <String, Color>{
 String hex(Color c) =>
     c.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase();
 
+Map<String, Color> porNome(Map<ClassePalavra, Color> cores) => {
+  for (final e in cores.entries) e.key.name: e.value,
+};
+
 Map<String, Color> seletorDaltonismo() => {
   for (final c in PaletaAcessivel.seletorDaltonismo) hex(c): c,
 };
@@ -176,12 +181,12 @@ void main() {
     }
 
     verificar(
-      'categorias fixas, paleta padrão',
-      PaletaAcessivel.categoriasFixasPadrao,
+      'chave de Fitzgerald, paleta padrão',
+      porNome(PaletaAcessivel.fitzgeraldPadrao),
     );
     verificar(
-      'categorias fixas, modo daltonismo',
-      PaletaAcessivel.categoriasFixasDaltonismo,
+      'chave de Fitzgerald, modo daltonismo',
+      porNome(PaletaAcessivel.fitzgeraldDaltonismo),
     );
     verificar('nova categoria, paleta padrão', seletorCategoriaPadrao);
     verificar('nova categoria, modo daltonismo', seletorDaltonismo());
@@ -223,7 +228,7 @@ void main() {
     for (final visao in Visao.values) {
       test('modo daltonismo, ${visao.name}: Delta E mínimo 20', () {
         final par = parMaisProximo(
-          PaletaAcessivel.categoriasFixasDaltonismo,
+          porNome(PaletaAcessivel.fitzgeraldDaltonismo),
           visao,
         );
         registrar('DELTAE;daltonismo;${visao.name};$par');
@@ -232,11 +237,11 @@ void main() {
 
       test('modo daltonismo supera a paleta padrão em ${visao.name}', () {
         final padrao = parMaisProximo(
-          PaletaAcessivel.categoriasFixasPadrao,
+          porNome(PaletaAcessivel.fitzgeraldPadrao),
           visao,
         );
         final daltonismo = parMaisProximo(
-          PaletaAcessivel.categoriasFixasDaltonismo,
+          porNome(PaletaAcessivel.fitzgeraldDaltonismo),
           visao,
         );
         registrar('DELTAE;padrao;${visao.name};$padrao');
@@ -264,13 +269,17 @@ void main() {
       expect(PaletaAcessivel.categoriasFixasDaltonismo.keys.toSet(), fixas);
     });
 
-    test('todas as cores das categorias são diferentes entre si', () {
-      final cores =
-          PaletaAcessivel.categoriasFixasDaltonismo.values
-              .map((c) => c.toARGB32())
-              .toSet();
-
-      expect(cores.length, 6);
+    test('toda classe de palavra tem uma cor própria nas duas paletas', () {
+      for (final paleta in [
+        PaletaAcessivel.fitzgeraldPadrao,
+        PaletaAcessivel.fitzgeraldDaltonismo,
+      ]) {
+        expect(paleta.keys.toSet(), ClassePalavra.values.toSet());
+        expect(
+          paleta.values.map((c) => c.toARGB32()).toSet().length,
+          ClassePalavra.values.length,
+        );
+      }
     });
 
     test('o seletor não repete cores', () {

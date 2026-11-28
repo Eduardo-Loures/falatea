@@ -108,8 +108,6 @@ class _EmocoesGameState extends State<EmocoesGame>
         fasesEmbaralhadas.shuffle(Random());
       }
     });
-
-    falarEmocaoAtual();
   }
 
   Future<void> mostrarResultado(bool acertou) async {

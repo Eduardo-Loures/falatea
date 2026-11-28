@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:projeto/games/emocoes_game.dart';
 import 'package:projeto/games/escolher_game.dart';
 import 'package:projeto/games/rotina_game.dart';
+import 'package:projeto/pages/ajuda_pictogramas_page.dart';
 import 'package:projeto/pages/configuracoes_page.dart';
 import 'package:projeto/pages/gerenciar_categorias_page.dart';
 import 'package:projeto/pages/home_page.dart';
@@ -87,6 +88,7 @@ final telas = <Tela>[
     },
   ),
   const Tela('Configuracoes', ConfiguracoesPage()),
+  const Tela('Ajuda pictogramas', AjudaPictogramasPage()),
   const Tela('Gerenciar categorias', GerenciarCategoriasPage()),
   const Tela('Menu de jogos', JogosPage()),
   const Tela('Jogo Qual e', EscolherPictogramaGame()),

@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:projeto/models/botao_aac_model.dart';
+import 'package:projeto/models/classe_palavra.dart';
 import 'package:projeto/pages/home_page.dart';
 import 'package:projeto/pages/modo_page.dart';
 import 'package:projeto/services/perfil_service.dart';
@@ -28,8 +29,15 @@ const botoesFixos = {
     'ir',
   ],
   'Pessoas': ['mamãe', 'papai', 'vovó', 'professor', 'amigo'],
-  'Necessidades': ['comer', 'beber', 'dormir', 'banheiro', 'dor', 'cansado'],
-  'Sentimentos': ['feliz', 'triste', 'com raiva', 'com medo'],
+  'Necessidades': ['comer', 'beber', 'dormir', 'banheiro'],
+  'Sentimentos': [
+    'feliz',
+    'triste',
+    'com raiva',
+    'com medo',
+    'cansado',
+    'com dor',
+  ],
   'Coisas e lugares': ['água', 'leite', 'brinquedo', 'bola', 'casa', 'escola'],
   'Social': ['oi', 'tchau', 'obrigado', 'por favor', 'desculpa'],
 };
@@ -182,6 +190,28 @@ void main() {
 
       final doc = await docCategoria(ambiente, 'Núcleo').get();
       expect((doc.data()?['botoes'] as List).single['label'], 'pizza');
+
+      await encerrar(tester, ambiente);
+    });
+
+    testWidgets('o diálogo ensina a buscar pictogramas e não perde o texto', (
+      tester,
+    ) async {
+      final ambiente = await abrirHome(tester);
+      await tester.tap(find.byTooltip('Adicionar novo botão'));
+      await avancar(tester);
+      await tester.enterText(find.byType(TextField).first, 'pizza');
+
+      final atalho = find.text('Como baixar mais pictogramas');
+      await tester.ensureVisible(atalho);
+      await avancar(tester);
+      await tester.tap(atalho);
+      await avancar(tester);
+      expect(find.text('Copiar endereço do site'), findsOneWidget);
+
+      await tester.pageBack();
+      await avancar(tester);
+      expect(find.widgetWithText(TextField, 'pizza'), findsOneWidget);
 
       await encerrar(tester, ambiente);
     });
@@ -389,8 +419,35 @@ void main() {
 
       expect(
         corDoBotao(tester, 'não').toARGB32(),
-        PaletaAcessivel.categoriasFixasPadrao['Núcleo']!.toARGB32(),
+        PaletaAcessivel.corDaClasse(ClassePalavra.negacao, false).toARGB32(),
       );
+
+      await encerrar(tester, ambiente);
+    });
+
+    testWidgets('cada botão fixo segue a chave de Fitzgerald', (tester) async {
+      final ambiente = await abrirHome(tester);
+      const exemplos = {
+        'Eu': ClassePalavra.pessoa,
+        'mamãe': ClassePalavra.pessoa,
+        'quero': ClassePalavra.verbo,
+        'água': ClassePalavra.substantivo,
+        'feliz': ClassePalavra.descritor,
+        'oi': ClassePalavra.social,
+        'não': ClassePalavra.negacao,
+      };
+
+      for (final daltonismo in [false, true]) {
+        await ambiente.acessibilidadeService.definirModoDaltonismo(daltonismo);
+        await avancar(tester, ms: 100);
+        exemplos.forEach((palavra, classe) {
+          expect(
+            corDoBotao(tester, palavra).toARGB32(),
+            PaletaAcessivel.corDaClasse(classe, daltonismo).toARGB32(),
+            reason: '$palavra, daltonismo: $daltonismo',
+          );
+        });
+      }
 
       await encerrar(tester, ambiente);
     });
@@ -408,7 +465,7 @@ void main() {
 
       expect(
         corDoBotao(tester, 'quero').toARGB32(),
-        PaletaAcessivel.categoriasFixasDaltonismo['Núcleo']!.toARGB32(),
+        PaletaAcessivel.corDaClasse(ClassePalavra.verbo, true).toARGB32(),
       );
 
       await encerrar(tester, ambiente);

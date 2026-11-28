@@ -6,7 +6,7 @@ As seções 2 a 7 registram o estado **antes das correções**. O resultado depo
 
 **Atualização de 24/11/2026.** O app mudou depois das rodadas descritas abaixo: novo vocabulário fixo (6 categorias, 38 botões), layout de tablet, modo seguro (cadeado com PIN) e remoção do jogo "Cores". As seções 2 a 12 continuam descrevendo o estado de cada rodada, quando o app tinha 5 categorias, 20 botões e 4 jogos. **O estado atual e os números vigentes estão na seção 14.**
 
-**Atualização de 26/11/2026.** Nova rodada de mudanças no app: fixação de tela no modo seguro, toques repetidos, montagem de frases, jogos sem fala na entrada, fotos menores, conta mantida conectada e rota da seta de voltar.
+**Atualização de 26/11/2026.** Nova rodada de mudanças no app: fixação de tela no modo seguro, toques repetidos, montagem de frases, jogos sem fala na entrada, fotos menores, conta mantida conectada e rota da seta de voltar. Depois, a fonte sem uso foi retirada do pacote (D16).
 
 **Alcance.** Este relatório mostra se o app funciona como especificado e o que as diretrizes técnicas apontam. Ele não mostra que o app é adequado ou eficaz para pessoas com TEA. Isso depende de avaliação com especialistas e usuários.
 
@@ -438,6 +438,7 @@ As regras do Firestore (30 de 30) não foram alteradas nem reexecutadas desde a 
 | Fotos menores | 8 fotos reduzidas para no máximo 900 px: de cerca de 24 MB para 1,5 MB |
 | Conta mantida conectada | **Defeito corrigido:** a tela de abertura pedia login a cada abertura, mesmo com a conta conectada |
 | Seta de voltar | Na comunicação, volta para "Escolha um modo", e não mais para a seleção de perfil |
+| Fonte sem uso | **D16 corrigido:** `WDXLLubrifontTC` (10,3 MB) saiu do `pubspec.yaml` e não vai mais no APK |
 
 ### Resultado da suíte
 
@@ -446,11 +447,11 @@ Executada em 26/11/2026 com `flutter test` (Flutter 3.38.3).
 | Medida | 24/11/2026 | 26/11/2026 |
 |---|---:|---:|
 | Testes Flutter | 476 | **484** |
-| Passaram | 462 | **470** |
-| Falharam | 13 | **13** |
+| Passaram | 462 | **471** |
+| Falharam | 13 | **12** |
 | Pulados | 1 | 1 |
 | Regras do Firestore (reexecutadas em 26/11) | não reexecutadas | **30 de 30** |
-| Total com as regras | 506 | **514** (500 passaram, 13 falharam, 1 pulado) |
+| Total com as regras | 506 | **514** (501 passaram, 12 falharam, 1 pulado) |
 
 | Conjunto | Testes | Passaram | Falharam | Pulados |
 |---|---:|---:|---:|---:|
@@ -459,7 +460,7 @@ Executada em 26/11/2026 com `flutter test` (Flutter 3.38.3).
 | Autenticação | 17 | 17 | 0 | 0 |
 | Voz e preferências de acessibilidade | 21 | 21 | 0 | 0 |
 | Modo seguro (fixação de tela) | 2 | 2 | 0 | 0 |
-| Imagens e fontes empacotadas | 6 | 5 | 1 | 0 |
+| Imagens e fontes empacotadas | 6 | 6 | 0 | 0 |
 | Cores: contraste e daltonismo simulado | 18 | 13 | 5 | 0 |
 | Jogos | 21 | 21 | 0 | 0 |
 | Prancha de comunicação | 22 | 22 | 0 | 0 |
@@ -470,22 +471,22 @@ Executada em 26/11/2026 com `flutter test` (Flutter 3.38.3).
 | Diretrizes de acessibilidade por tela | 71 | 63 | 7 | 1 |
 | Rótulos para leitor de tela | 13 | 13 | 0 | 0 |
 | Layout (tamanhos de tela e escalas de fonte) | 204 | 204 | 0 | 0 |
-| **Subtotal Flutter** | **484** | **470** | **13** | **1** |
+| **Subtotal Flutter** | **484** | **471** | **12** | **1** |
 | Regras do Firestore | 30 | 30 | 0 | 0 |
-| **Total** | **514** | **500** | **13** | **1** |
+| **Total** | **514** | **501** | **12** | **1** |
 
 **Os 8 testes novos** cobrem os toques repetidos (2), a frase acumulada e a limpeza automática (1), a seta de voltar (1), a fixação de tela (2) e a abertura com e sem conta conectada (2). Os testes dos jogos foram ajustados para não esperar fala na entrada. **Qualquer menção a 476 ou 501 testes no texto do TCC deve ser trocada por 484.**
 
-As 13 reprovações são as mesmas das seções 11 e 13: D17 (4), D14 (3), D15 (3), D18 (2) e D16 (1).
+As 12 reprovações restantes já constavam nas seções 11 e 13: D17 (4), D14 (3), D15 (3) e D18 (2). A do D16 deixou de ocorrer.
 
 ### Outras medidas
 
 | Medida | Antes | 26/11/2026 |
 |---|---:|---:|
-| APK release universal | 85,6 MB (após a 1ª rodada de correções) | **59,3 MB** |
+| APK release universal | 85,6 MB (após a 1ª rodada de correções) | **55,8 MB** |
 | `flutter analyze` | 2 avisos (primeira rodada) | 1 aviso, sobre a API depreciada `fetchSignInMethodsForEmail` |
 
-O defeito D16 está **parcialmente** resolvido: as fotos foram reduzidas (a tabela de memória da seção 7 descreve as imagens antigas), mas a fonte sem uso `WDXLLubrifontTC` continua no pacote.
+O defeito D16 está **corrigido**: as fotos foram reduzidas (a tabela de memória da seção 7 descreve as imagens antigas) e a fonte sem uso saiu do pacote. O arquivo segue em `assets/fonts/`, fora do APK.
 
 ### Verificado no emulador (Pixel 5)
 

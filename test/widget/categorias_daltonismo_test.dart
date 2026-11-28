@@ -142,11 +142,14 @@ void main() {
       await ambiente.acessibilidadeService.definirModoDaltonismo(true);
       await avancar(tester, ms: 100);
 
-      final azul =
+      final laranja =
           PaletaAcessivel.categoriasFixasDaltonismo['Coisas e lugares']!;
-      expect(corDoBotao(tester, 'padrinho'), azul.toARGB32());
-      // Fundo azul-escuro: o texto também precisa acompanhar
-      expect(corDoTexto(tester, 'padrinho'), Colors.white.toARGB32());
+      expect(corDoBotao(tester, 'padrinho'), laranja.toARGB32());
+      // O texto acompanha o contraste do novo fundo
+      expect(
+        corDoTexto(tester, 'padrinho'),
+        PaletaAcessivel.textoSobre(laranja).toARGB32(),
+      );
 
       await ambiente.acessibilidadeService.definirModoDaltonismo(false);
       await avancar(tester, ms: 100);

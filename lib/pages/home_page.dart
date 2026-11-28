@@ -1,23 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:projeto/models/botao_aac_model.dart';
+import 'package:projeto/models/classe_palavra.dart';
 import 'package:projeto/pages/configuracoes_page.dart';
 import 'package:projeto/pages/modo_page.dart';
 import 'package:projeto/pages/selecao_perfil_page.dart';
 import 'package:projeto/services/acessibilidade_service.dart';
 import 'package:projeto/services/auth_services.dart';
-import 'package:projeto/services/cloudinary_service.dart';
 import 'package:projeto/services/modo_seguranca_service.dart';
+import 'package:projeto/widgets/dialogo_novo_botao.dart';
 import 'package:projeto/widgets/dialogo_pin.dart';
 import 'package:projeto/services/perfil_service.dart';
 import 'package:projeto/services/tts_service.dart';
-import 'package:projeto/utils/icones_app.dart';
 import 'package:projeto/utils/paleta_acessivel.dart';
 import 'package:projeto/widgets/avisos.dart';
+import 'package:projeto/widgets/grade_preenchida.dart';
 import 'package:provider/provider.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:collection';
+import 'dart:math' as math;
 
 // Tela principal que gerencia as categorias e botões de comunicação
 class HomePage extends StatefulWidget {
@@ -62,12 +63,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   //Cores Categorias
   final Map<String, Color> corDasCategorias = {
-    'Núcleo': Colors.amber,
-    'Pessoas': Colors.orange,
-    'Necessidades': Colors.green,
-    'Sentimentos': Colors.pink,
-    'Coisas e lugares': Colors.blue,
-    'Social': Colors.purple,
+    ...PaletaAcessivel.categoriasFixasPadrao,
   };
 
   // DADOS DAS CATEGORIAS E BOTÕES PREDEFINIDOS
@@ -83,15 +79,16 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     'Negação': 'Núcleo',
   };
 
-  // Botão fixo (predefinido): cor da categoria e figura (caminho completo,
-  // para a varredura de assets dos testes encontrar o arquivo)
-  BotaoAAC _botaoFixo(String label, String imagem, String categoria) {
+  // Botão fixo (predefinido): cor pela classe da palavra e figura (caminho
+  // completo, para a varredura de assets dos testes encontrar o arquivo)
+  BotaoAAC _botaoFixo(String label, String imagem, ClassePalavra classe) {
     return BotaoAAC(
       label,
       null,
-      corDasCategorias[categoria]!,
+      PaletaAcessivel.corDaClasse(classe, false),
       isFixo: true,
       imagePath: imagem,
+      classe: classe,
     );
   }
 
@@ -99,7 +96,6 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   void initState() {
     super.initState();
 
-    // Aplica a paleta antes de montar os botões predefinidos
     _aplicarPaletaCategoriasFixas(
       context.read<AcessibilidadeService>().modoDaltonismo,
     );
@@ -107,58 +103,122 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     // Inicializa as categorias em ordem fixa
     categorias.addAll({
       'Núcleo': [
-        _botaoFixo('Eu', 'assets/imagens/eu.png', 'Núcleo'),
-        _botaoFixo('você', 'assets/imagens/voce.png', 'Núcleo'),
-        _botaoFixo('quero', 'assets/imagens/quero.png', 'Núcleo'),
-        _botaoFixo('mais', 'assets/imagens/mais.png', 'Núcleo'),
-        _botaoFixo('não', 'assets/imagens/nao.png', 'Núcleo'),
-        _botaoFixo('sim', 'assets/imagens/sim.png', 'Núcleo'),
-        _botaoFixo('ajuda', 'assets/imagens/ajuda.png', 'Núcleo'),
-        _botaoFixo('parar', 'assets/imagens/pare.png', 'Núcleo'),
-        _botaoFixo('acabou', 'assets/imagens/acabou.png', 'Núcleo'),
-        _botaoFixo('gosto', 'assets/imagens/gosto.png', 'Núcleo'),
-        _botaoFixo('isso', 'assets/imagens/isso.png', 'Núcleo'),
-        _botaoFixo('ir', 'assets/imagens/ir.png', 'Núcleo'),
+        _botaoFixo('Eu', 'assets/imagens/eu.png', ClassePalavra.pessoa),
+        _botaoFixo('você', 'assets/imagens/voce.png', ClassePalavra.pessoa),
+        _botaoFixo('quero', 'assets/imagens/quero.png', ClassePalavra.verbo),
+        _botaoFixo('mais', 'assets/imagens/mais.png', ClassePalavra.descritor),
+        _botaoFixo('não', 'assets/imagens/nao.png', ClassePalavra.negacao),
+        _botaoFixo('sim', 'assets/imagens/sim.png', ClassePalavra.social),
+        _botaoFixo('ajuda', 'assets/imagens/ajuda.png', ClassePalavra.verbo),
+        _botaoFixo('parar', 'assets/imagens/pare.png', ClassePalavra.verbo),
+        _botaoFixo('acabou', 'assets/imagens/acabou.png', ClassePalavra.verbo),
+        _botaoFixo('gosto', 'assets/imagens/gosto.png', ClassePalavra.verbo),
+        _botaoFixo('isso', 'assets/imagens/isso.png', ClassePalavra.pessoa),
+        _botaoFixo('ir', 'assets/imagens/ir.png', ClassePalavra.verbo),
       ],
       'Pessoas': [
-        _botaoFixo('mamãe', 'assets/imagens/mamae.png', 'Pessoas'),
-        _botaoFixo('papai', 'assets/imagens/papai.png', 'Pessoas'),
-        _botaoFixo('vovó', 'assets/imagens/vovo.png', 'Pessoas'),
-        _botaoFixo('professor', 'assets/imagens/professor.png', 'Pessoas'),
-        _botaoFixo('amigo', 'assets/imagens/amigo.png', 'Pessoas'),
+        _botaoFixo('mamãe', 'assets/imagens/mamae.png', ClassePalavra.pessoa),
+        _botaoFixo('papai', 'assets/imagens/papai.png', ClassePalavra.pessoa),
+        _botaoFixo('vovó', 'assets/imagens/vovo.png', ClassePalavra.pessoa),
+        _botaoFixo(
+          'professor',
+          'assets/imagens/professor.png',
+          ClassePalavra.pessoa,
+        ),
+        _botaoFixo('amigo', 'assets/imagens/amigo.png', ClassePalavra.pessoa),
       ],
       'Necessidades': [
-        _botaoFixo('comer', 'assets/imagens/comer.png', 'Necessidades'),
-        _botaoFixo('beber', 'assets/imagens/beber.png', 'Necessidades'),
-        _botaoFixo('dormir', 'assets/imagens/dormir.png', 'Necessidades'),
-        _botaoFixo('banheiro', 'assets/imagens/banheiro.png', 'Necessidades'),
-        _botaoFixo('dor', 'assets/imagens/dor.png', 'Necessidades'),
-        _botaoFixo('cansado', 'assets/imagens/cansado.png', 'Necessidades'),
+        _botaoFixo('comer', 'assets/imagens/comer.png', ClassePalavra.verbo),
+        _botaoFixo('beber', 'assets/imagens/beber.png', ClassePalavra.verbo),
+        _botaoFixo('dormir', 'assets/imagens/dormir.png', ClassePalavra.verbo),
+        _botaoFixo(
+          'banheiro',
+          'assets/imagens/banheiro.png',
+          ClassePalavra.substantivo,
+        ),
       ],
       'Sentimentos': [
-        _botaoFixo('feliz', 'assets/imagens/feliz.png', 'Sentimentos'),
-        _botaoFixo('triste', 'assets/imagens/triste.png', 'Sentimentos'),
-        _botaoFixo('com raiva', 'assets/imagens/nervoso.png', 'Sentimentos'),
-        _botaoFixo('com medo', 'assets/imagens/medo.png', 'Sentimentos'),
+        _botaoFixo(
+          'feliz',
+          'assets/imagens/feliz.png',
+          ClassePalavra.descritor,
+        ),
+        _botaoFixo(
+          'triste',
+          'assets/imagens/triste.png',
+          ClassePalavra.descritor,
+        ),
+        _botaoFixo(
+          'com raiva',
+          'assets/imagens/nervoso.png',
+          ClassePalavra.descritor,
+        ),
+        _botaoFixo(
+          'com medo',
+          'assets/imagens/medo.png',
+          ClassePalavra.descritor,
+        ),
+        _botaoFixo(
+          'cansado',
+          'assets/imagens/cansado.png',
+          ClassePalavra.descritor,
+        ),
+        _botaoFixo(
+          'com dor',
+          'assets/imagens/dor.png',
+          ClassePalavra.descritor,
+        ),
       ],
       'Coisas e lugares': [
-        _botaoFixo('água', 'assets/imagens/agua.png', 'Coisas e lugares'),
-        _botaoFixo('leite', 'assets/imagens/leite.png', 'Coisas e lugares'),
+        _botaoFixo(
+          'água',
+          'assets/imagens/agua.png',
+          ClassePalavra.substantivo,
+        ),
+        _botaoFixo(
+          'leite',
+          'assets/imagens/leite.png',
+          ClassePalavra.substantivo,
+        ),
         _botaoFixo(
           'brinquedo',
           'assets/imagens/brinquedo.png',
-          'Coisas e lugares',
+          ClassePalavra.substantivo,
         ),
-        _botaoFixo('bola', 'assets/imagens/bola.png', 'Coisas e lugares'),
-        _botaoFixo('casa', 'assets/imagens/casa.png', 'Coisas e lugares'),
-        _botaoFixo('escola', 'assets/imagens/escola.png', 'Coisas e lugares'),
+        _botaoFixo(
+          'bola',
+          'assets/imagens/bola.png',
+          ClassePalavra.substantivo,
+        ),
+        _botaoFixo(
+          'casa',
+          'assets/imagens/casa.png',
+          ClassePalavra.substantivo,
+        ),
+        _botaoFixo(
+          'escola',
+          'assets/imagens/escola.png',
+          ClassePalavra.substantivo,
+        ),
       ],
       'Social': [
-        _botaoFixo('oi', 'assets/imagens/oi.png', 'Social'),
-        _botaoFixo('tchau', 'assets/imagens/tchau.png', 'Social'),
-        _botaoFixo('obrigado', 'assets/imagens/obrigado.png', 'Social'),
-        _botaoFixo('por favor', 'assets/imagens/porfavor.png', 'Social'),
-        _botaoFixo('desculpa', 'assets/imagens/desculpa.png', 'Social'),
+        _botaoFixo('oi', 'assets/imagens/oi.png', ClassePalavra.social),
+        _botaoFixo('tchau', 'assets/imagens/tchau.png', ClassePalavra.social),
+        _botaoFixo(
+          'obrigado',
+          'assets/imagens/obrigado.png',
+          ClassePalavra.social,
+        ),
+        _botaoFixo(
+          'por favor',
+          'assets/imagens/porfavor.png',
+          ClassePalavra.social,
+        ),
+        _botaoFixo(
+          'desculpa',
+          'assets/imagens/desculpa.png',
+          ClassePalavra.social,
+        ),
       ],
     });
 
@@ -214,22 +274,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   // Aplica a paleta (normal ou daltonismo) nas categorias fixas
   void _aplicarPaletaCategoriasFixas(bool modoDaltonismo) {
-    final paleta =
-        modoDaltonismo
-            ? PaletaAcessivel.categoriasFixasDaltonismo
-            : PaletaAcessivel.categoriasFixasPadrao;
-
-    paleta.forEach((nomeCategoria, cor) {
-      corDasCategorias[nomeCategoria] = cor;
-
-      final botoes = categorias[nomeCategoria];
-      if (botoes == null) return;
-      for (var i = 0; i < botoes.length; i++) {
-        if (botoes[i].isFixo) {
-          botoes[i] = botoes[i].copyWith(color: cor);
-        }
-      }
-    });
+    corDasCategorias.addAll(
+      modoDaltonismo
+          ? PaletaAcessivel.categoriasFixasDaltonismo
+          : PaletaAcessivel.categoriasFixasPadrao,
+    );
   }
 
   void _onAcessibilidadeServiceChanged() {
@@ -335,7 +384,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   // Em tablet a grade segue o modelo de comunicação: muitas colunas e botões
   // quase quadrados, com a figura ocupando a maior parte do botão.
   bool _ehTablet(BuildContext context) =>
-      MediaQuery.sizeOf(context).shortestSide >= 600;
+      // 550, e não 600: deitado, a barra de tarefas do sistema reduz a altura
+      // de tablets pequenos (Lenovo Tab M9: 576). Celulares ficam abaixo de 500.
+      MediaQuery.sizeOf(context).shortestSide >= 550;
 
   int _colunas(double largura, Orientation orientation, bool tablet) {
     if (tablet) return (largura / 150).floor().clamp(5, 10);
@@ -689,397 +740,41 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     );
   }
 
-  void mostrarDialogoAdicionarBotao() {
-    final labelController = TextEditingController();
-
-    IconData iconSelecionado = Icons.star;
-    String categoriaSelecionada = categorias.keys.first;
-    bool enviandoImagem = false;
-    String? imagemSelecionada;
-    String? erroTexto;
-    String? erroImagem;
-
-    // Lista de ícones disponíveis
-    const iconesDisponiveis = IconesApp.botoes;
-
-    String iconeSelecionadoNome = 'Estrela';
-
-    showDialog(
+  Future<void> mostrarDialogoAdicionarBotao() async {
+    final novo = await showDialog<NovoBotao>(
       context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (stateContext, setDialogState) {
-            return AlertDialog(
-              title: const Text('Novo botão'),
-              content: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.75,
-                  maxWidth: MediaQuery.of(context).size.width * 0.85,
-                ),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TextField(
-                        controller: labelController,
-                        decoration: InputDecoration(
-                          labelText: 'Texto do botão',
-                          errorText: erroTexto,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          prefixIcon: const Icon(Icons.text_fields),
-                          filled: true,
-                          fillColor: Colors.grey[50],
-                        ),
-                        textCapitalization: TextCapitalization.sentences,
-                      ),
-
-                      const SizedBox(height: 20),
-                      const Divider(),
-                      const SizedBox(height: 16),
-
-                      // CATEGORIA
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.category,
-                            size: 20,
-                            color: Colors.indigo[700],
-                          ),
-                          const SizedBox(width: 8),
-                          const Expanded(
-                            child: Text(
-                              'Categoria:',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 15,
-                              ),
-                            ),
-                          ),
-
-                          TextButton.icon(
-                            onPressed: () {
-                              _mostrarDialogoCriarCategoria(() {
-                                setState(() {});
-                                setDialogState(() {});
-                              });
-                            },
-                            icon: const Icon(Icons.add, size: 18),
-                            label: const Text(
-                              'Nova',
-                              style: TextStyle(fontSize: 13),
-                            ),
-                            style: TextButton.styleFrom(
-                              foregroundColor: Colors.green[700],
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 8),
-                      DropdownButtonFormField<String>(
-                        initialValue: categoriaSelecionada,
-                        items:
-                            categorias.keys
-                                .map(
-                                  (cat) => DropdownMenuItem(
-                                    value: cat,
-                                    child: Text(cat),
-                                  ),
-                                )
-                                .toList(),
-                        onChanged: (String? valor) {
-                          setDialogState(() {
-                            categoriaSelecionada =
-                                valor ?? categorias.keys.first;
-                          });
-                        },
-                      ),
-
-                      const SizedBox(height: 20),
-                      const Divider(),
-                      const SizedBox(height: 16),
-
-                      // Imagem (Opcional)
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.image,
-                            size: 20,
-                            color: Colors.indigo[700],
-                          ),
-                          const SizedBox(width: 8),
-                          const Expanded(
-                            child: Text(
-                              'Imagem (Opcional):',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 15,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        onPressed:
-                            enviandoImagem
-                                ? null
-                                : () async {
-                                  final picker = ImagePicker();
-                                  final picked = await picker.pickImage(
-                                    source: ImageSource.gallery,
-                                  );
-                                  if (picked == null) return;
-
-                                  setDialogState(() {
-                                    enviandoImagem = true;
-                                    erroImagem = null;
-                                  });
-
-                                  try {
-                                    final url =
-                                        await CloudinaryService.enviarImagem(
-                                          File(picked.path),
-                                          pasta: 'botoes',
-                                        );
-                                    setDialogState(() {
-                                      imagemSelecionada = url;
-                                      enviandoImagem = false;
-                                    });
-                                  } catch (e) {
-                                    setDialogState(() {
-                                      enviandoImagem = false;
-                                      erroImagem =
-                                          'Não foi possível enviar a imagem. Tente novamente.';
-                                    });
-                                    debugPrint('Erro ao enviar imagem: $e');
-                                  }
-                                },
-                        icon:
-                            enviandoImagem
-                                ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                                : const Icon(Icons.add_photo_alternate),
-                        label: Text(
-                          enviandoImagem
-                              ? 'Enviando imagem...'
-                              : (imagemSelecionada == null
-                                  ? 'Procure na galeria'
-                                  : 'Trocar Imagem'),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.indigo[700],
-                          side: BorderSide(color: Colors.indigo[300]!),
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 12,
-                            horizontal: 16,
-                          ),
-                        ),
-                      ),
-                      if (erroImagem != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            erroImagem!,
-                            style: TextStyle(
-                              color: Colors.red[700],
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      if (imagemSelecionada != null && !enviandoImagem)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Colors.grey[100],
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.grey[300]!),
-                            ),
-                            child: Row(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Image.network(
-                                    imagemSelecionada!,
-                                    height: 60,
-                                    width: 60,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                const Expanded(
-                                  child: Text(
-                                    'Imagem selecionada',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: Colors.black87,
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.close, size: 20),
-                                  onPressed: () {
-                                    setDialogState(() {
-                                      imagemSelecionada = null;
-                                    });
-                                  },
-                                  tooltip: 'Remover',
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      const SizedBox(height: 20),
-                      const Divider(),
-                      const SizedBox(height: 16),
-
-                      // Ícone
-                      Row(
-                        children: [
-                          Icon(Icons.star, size: 20, color: Colors.indigo[700]),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'Ícone:',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 15,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      DropdownButtonFormField<String>(
-                        initialValue: iconeSelecionadoNome,
-                        decoration: InputDecoration(
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          filled: true,
-                          fillColor: Colors.grey[50],
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                        ),
-                        isExpanded: true,
-                        items:
-                            iconesDisponiveis.keys
-                                .map(
-                                  (nome) => DropdownMenuItem(
-                                    value: nome,
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          iconesDisponiveis[nome]!,
-                                          size: 20,
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Text(
-                                          nome,
-                                          style: const TextStyle(fontSize: 15),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                        onChanged: (String? valor) {
-                          setDialogState(() {
-                            iconeSelecionadoNome = valor ?? 'Estrela';
-                            iconSelecionado =
-                                iconesDisponiveis[iconeSelecionadoNome]!;
-                          });
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Cancelar'),
-                ),
-                FilledButton.icon(
-                  onPressed:
-                      enviandoImagem
-                          ? null
-                          : () async {
-                            if (labelController.text.trim().isEmpty) {
-                              setDialogState(
-                                () => erroTexto = 'Digite o texto do botão',
-                              );
-                              return;
-                            }
-
-                            final corDaCategoria =
-                                corDasCategorias[categoriaSelecionada] ??
-                                Colors.grey;
-
-                            final novoBotao = BotaoAAC(
-                              labelController.text.trim(),
-                              imagemSelecionada == null
-                                  ? iconSelecionado
-                                  : null,
-                              corDaCategoria,
-                              imagePath: imagemSelecionada,
-                            );
-
-                            Navigator.pop(dialogContext);
-
-                            // Garantir Tabs antes de alterar UI
-                            _updateTabControllerIfNeeded(
-                              preferIndex: categorias.keys.toList().indexOf(
-                                categoriaSelecionada,
-                              ),
-                            );
-
-                            WidgetsBinding.instance.addPostFrameCallback((
-                              _,
-                            ) async {
-                              if (!mounted) return;
-
-                              _scrollController.jumpTo(0);
-                              setState(() {
-                                categorias[categoriaSelecionada]!.add(
-                                  novoBotao,
-                                );
-                              });
-
-                              await _salvarBotoesPersonalizados();
-
-                              if (!mounted) return;
-                              mostrarAviso(
-                                context,
-                                'Botão "${labelController.text.trim()}" criado!',
-                                tipo: TipoAviso.sucesso,
-                              );
-                            });
-                          },
-
-                  icon: const Icon(Icons.check),
-                  label: const Text('Criar'),
-                  style: FilledButton.styleFrom(backgroundColor: Colors.indigo),
-                ),
-              ],
-            );
-          },
-        );
-      },
+      builder:
+          (_) => DialogoNovoBotao(
+            categorias: () => categorias.keys.toList(),
+            criarCategoria: _mostrarDialogoCriarCategoria,
+            modoDaltonismo:
+                context.read<AcessibilidadeService>().modoDaltonismo,
+          ),
     );
+    if (novo == null || !mounted) return;
+
+    // Garantir Tabs antes de alterar UI
+    _updateTabControllerIfNeeded(
+      preferIndex: categorias.keys.toList().indexOf(novo.categoria),
+    );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+
+      _scrollController.jumpTo(0);
+      setState(() => categorias[novo.categoria]!.add(novo.botao));
+
+      await _salvarBotoesPersonalizados();
+
+      if (!mounted) return;
+      mostrarAviso(
+        context,
+        'Botão "${novo.botao.label}" criado!',
+        tipo: TipoAviso.sucesso,
+      );
+    });
+    // O retorno do diálogo não agenda um quadro por si só
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   // CONSTRUÇÃO DA INTERFACE
@@ -1384,6 +1079,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       tablet,
                     );
 
+                    final double espaco =
+                        orientation == Orientation.portrait ? 10 : 6;
+
                     return ListView.builder(
                       controller: _scrollController,
                       padding: const EdgeInsets.only(bottom: 20),
@@ -1402,57 +1100,27 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 8.0,
                                   ),
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      minHeight: 0,
-                                      maxHeight: double.infinity,
-                                    ),
-                                    child: LayoutBuilder(
-                                      builder: (context, box) {
-                                        return GridView.builder(
-                                          padding: EdgeInsets.zero,
-                                          gridDelegate:
-                                              SliverGridDelegateWithFixedCrossAxisCount(
-                                                crossAxisCount: crossAxisCount,
-                                                childAspectRatio: _proporcao(
-                                                  orientation,
-                                                  tablet,
-                                                ),
-                                                crossAxisSpacing:
-                                                    tablet
-                                                        ? 8
-                                                        : (orientation ==
-                                                                Orientation
-                                                                    .portrait
-                                                            ? 10
-                                                            : 6),
-                                                mainAxisSpacing:
-                                                    tablet
-                                                        ? 8
-                                                        : (orientation ==
-                                                                Orientation
-                                                                    .portrait
-                                                            ? 10
-                                                            : 6),
-                                              ),
-                                          itemCount: botoes.length,
-                                          shrinkWrap: true,
-                                          physics:
-                                              const NeverScrollableScrollPhysics(),
-                                          itemBuilder:
-                                              (_, i) => _buildBotaoComunicacao(
-                                                botoes[i],
-                                                orientation,
-                                                _corDoBotao(
-                                                  categoria,
-                                                  botoes[i],
-                                                  modoDaltonismo,
-                                                ),
-                                                tablet: tablet,
-                                              ),
-                                        );
-                                      },
-                                    ),
+                                  child: GradePreenchida(
+                                    colunas: crossAxisCount,
+                                    alturaLinha:
+                                        (constraints.maxWidth -
+                                            16 -
+                                            espaco * (crossAxisCount - 1)) /
+                                        crossAxisCount /
+                                        _proporcao(orientation, tablet),
+                                    espaco: espaco,
+                                    children: [
+                                      for (final botao in botoes)
+                                        _buildBotaoComunicacao(
+                                          botao,
+                                          orientation,
+                                          _corDoBotao(
+                                            categoria,
+                                            botao,
+                                            modoDaltonismo,
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 ),
                           ],
@@ -1600,16 +1268,24 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     );
   }
 
-  // Nas categorias fixas, todo botão usa a cor da paleta ativa. Nas
-  // personalizadas, usa a própria cor, adaptada no modo daltonismo.
+  // A cor segue a classe da palavra (chave de Fitzgerald). Botões criados
+  // antes disso usam a cor da categoria fixa ou a própria cor.
   Color _corDoBotao(String categoria, BotaoAAC btn, bool modoDaltonismo) {
-    if (categoriasFixas.contains(categoria)) {
-      return corDasCategorias[categoria] ?? btn.color;
+    final classe =
+        btn.classe ?? PaletaAcessivel.classeDasCategoriasFixas[categoria];
+    if (classe != null) {
+      return PaletaAcessivel.corDaClasse(classe, modoDaltonismo);
     }
     return modoDaltonismo
         ? PaletaAcessivel.paraDaltonismo(btn.color)
         : btn.color;
   }
+
+  // Botão branco precisa de contorno para aparecer no fundo claro
+  BorderSide? _contorno(Color cor) =>
+      cor.toARGB32() == 0xFFFFFFFF
+          ? const BorderSide(color: Color(0xFF9E9E9E), width: 1.5)
+          : null;
 
   static const double _larguraBotaoTablet = 150;
   static const double _espacoTablet = 8;
@@ -1618,13 +1294,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   static const double _bordaBloco = 1.5;
   static const double _espacoBlocos = 12;
   static const double _larguraMinTablet = 120;
-  static const double _larguraMaxTablet = 200;
-  static const double _pesoAltura = 400;
 
   // Tablet: cada categoria é um bloco colorido, e os blocos são distribuídos
-  // em linhas que fecham a largura da tela. Todos os blocos tentam ter a mesma
-  // altura (2 linhas de botões) e o programa escolhe quais ficam juntos em
-  // cada linha, para os botões crescerem pouco e não sobrar espaço.
+  // em linhas que fecham a largura da tela. Blocos da mesma linha têm a mesma
+  // altura, e os botões se esticam para não sobrar espaço vazio. O programa
+  // escolhe quais blocos ficam juntos e quantas colunas cada um usa para os
+  // botões ficarem o mais perto possível do tamanho ideal.
   Widget _buildCategoriasTablet(bool modoDaltonismo) {
     return SingleChildScrollView(
       controller: _scrollController,
@@ -1667,7 +1342,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                       entradas[linha.indices[j]].key,
                                       entradas[linha.indices[j]].value,
                                       modoDaltonismo,
-                                      linha.larguraCelula,
+                                      linha.alturaCelula,
+                                      linha.colunas[j],
                                     ),
                                   ),
                                 ),
@@ -1686,126 +1362,112 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     );
   }
 
-  // Decide quantas colunas cada bloco usa e quais blocos dividem a mesma linha.
-  // Tenta blocos de 2 linhas de botões e, se a tela for estreita, de mais
-  // linhas (blocos mais estreitos e altos).
+  // Decide quantas colunas cada bloco usa e quais blocos dividem a mesma linha
   List<_LinhaBlocos> _distribuirBlocos(double largura, List<int> contagens) {
-    // Compara várias alturas de bloco e fica com a que menos desperdiça espaço
-    _PlanoBlocos? melhor;
-    for (final linhasDeBotoes in const [2, 3, 4, 6, 8, 12]) {
-      final plano = _planejarLinhas(largura, contagens, linhasDeBotoes);
-      if (plano != null && (melhor == null || plano.custo < melhor.custo)) {
-        melhor = plano;
-      }
-    }
-    if (melhor != null) return melhor.linhas;
-
-    // Tela muito estreita: um bloco por linha
-    return [
-      for (var i = 0; i < contagens.length; i++)
-        _LinhaBlocos([i], [3], _larguraMinTablet, _paddingBloco),
-    ];
-  }
-
-  _PlanoBlocos? _planejarLinhas(
-    double largura,
-    List<int> contagens,
-    int linhasDeBotoes,
-  ) {
-    const alvo = _larguraBotaoTablet;
-    final maxColunas =
-        ((largura - 2 * _paddingBloco + _espacoTablet) /
-                (_larguraMinTablet + _espacoTablet))
-            .floor();
-    if (maxColunas < 2) return null;
-
-    final colunas = [
-      for (final n in contagens)
-        (n / linhasDeBotoes).ceil().clamp(2, maxColunas),
-    ];
-
-    // Linhas de botões que cada bloco ocupa com essas colunas
-    final alturas = [
-      for (var k = 0; k < contagens.length; k++)
-        contagens[k] == 0 ? 1 : (contagens[k] / colunas[k]).ceil(),
-    ];
-
     final total = contagens.length;
     final custo = List<double>.filled(total + 1, double.infinity);
-    final proximo = List<int>.filled(total + 1, -1);
+    final escolha = List<_LinhaBlocos?>.filled(total, null);
     custo[total] = 0;
 
     for (var i = total - 1; i >= 0; i--) {
-      var somaColunas = 0;
       for (var j = i; j < total; j++) {
-        somaColunas += colunas[j];
-        final blocos = j - i + 1;
-        final fixo =
-            blocos * 2 * _paddingBloco +
-            (blocos - 1) * _espacoBlocos +
-            (somaColunas - blocos) * _espacoTablet;
-        final w = (largura - fixo) / somaColunas;
-        if (w < _larguraMinTablet) break;
-
-        // Penaliza o desvio do tamanho ideal; passar do máximo custa mais,
-        // porque a linha ficaria com espaço sobrando.
-        final desvio = w - alvo;
-        var c =
-            w > _larguraMaxTablet
-                ? desvio * desvio + (w - _larguraMaxTablet) * 100
-                : desvio * desvio;
-
-        // Blocos vizinhos de alturas diferentes deixam vazio dentro da caixa
-        var maiorAltura = 0;
-        for (var k = i; k <= j; k++) {
-          if (alturas[k] > maiorAltura) maiorAltura = alturas[k];
-        }
-        for (var k = i; k <= j; k++) {
-          c += _pesoAltura * (maiorAltura - alturas[k]) * colunas[k];
-        }
-
-        if (custo[j + 1] + c < custo[i]) {
-          custo[i] = custo[j + 1] + c;
-          proximo[i] = j + 1;
+        // Tenta várias alturas de linha, em número de fileiras de botões
+        for (var fileiras = 1; fileiras <= 12; fileiras++) {
+          final (linha, c) = _avaliarLinha(largura, contagens, i, j, fileiras);
+          if (linha != null && custo[j + 1] + c < custo[i]) {
+            custo[i] = custo[j + 1] + c;
+            escolha[i] = linha;
+          }
         }
       }
     }
-
-    if (custo[0].isInfinite) return null;
 
     final linhas = <_LinhaBlocos>[];
     var i = 0;
     while (i < total) {
-      final j = proximo[i];
-      final indices = [for (var k = i; k < j; k++) k];
-      final cols = [for (var k = i; k < j; k++) colunas[k]];
-      final somaColunas = cols.fold<int>(0, (a, b) => a + b);
-      final blocos = indices.length;
-      final fixo =
-          blocos * 2 * _paddingBloco +
-          (blocos - 1) * _espacoBlocos +
-          (somaColunas - blocos) * _espacoTablet;
-      final w = ((largura - fixo) / somaColunas).clamp(
-        _larguraMinTablet,
-        _larguraMaxTablet,
-      );
-      linhas.add(_LinhaBlocos(indices, cols, w.toDouble(), _paddingBloco));
-      i = j;
+      // Tela muito estreita: um bloco por linha
+      final linha =
+          escolha[i] ??
+          _LinhaBlocos(
+            [i],
+            [2],
+            (largura - 2 * _paddingBloco - _espacoTablet) / 2,
+            _paddingBloco,
+          );
+      linhas.add(linha);
+      i += linha.indices.length;
     }
-    return _PlanoBlocos(custo[0], linhas);
+    return linhas;
+  }
+
+  // Monta a linha com os blocos de [i] a [j] e mede o quanto os botões, já
+  // esticados, se afastam do tamanho ideal
+  (_LinhaBlocos?, double) _avaliarLinha(
+    double largura,
+    List<int> contagens,
+    int i,
+    int j,
+    int fileiras,
+  ) {
+    final indices = [for (var k = i; k <= j; k++) k];
+    // No mínimo 2 colunas, para o título caber no bloco
+    final colunas = [
+      for (final k in indices) math.max(2, (contagens[k] / fileiras).ceil()),
+    ];
+    final somaColunas = colunas.fold<int>(0, (a, b) => a + b);
+    final fixo =
+        indices.length * 2 * _paddingBloco +
+        (indices.length - 1) * _espacoBlocos +
+        (somaColunas - indices.length) * _espacoTablet;
+    final w = (largura - fixo) / somaColunas;
+    if (w < _larguraMinTablet) return (null, 0);
+
+    final linha = _LinhaBlocos(indices, colunas, w, _paddingBloco);
+    final porBloco = [
+      for (var p = 0; p < indices.length; p++)
+        GradePreenchida.fileiras(contagens[indices[p]], colunas[p]),
+    ];
+    final maiorAltura = porBloco.fold<int>(
+      1,
+      (maior, f) => math.max(maior, f.length),
+    );
+    final alturaLinha =
+        maiorAltura * linha.alturaCelula + (maiorAltura - 1) * _espacoTablet;
+    const alturaIdeal = _larguraBotaoTablet / 0.95;
+
+    var custo = 0.0;
+    for (var p = 0; p < indices.length; p++) {
+      final f = porBloco[p];
+      if (f.isEmpty) continue;
+      final altura = (alturaLinha - (f.length - 1) * _espacoTablet) / f.length;
+      final interna = colunas[p] * w + (colunas[p] - 1) * _espacoTablet;
+      for (final quantos in f) {
+        final l = (interna - (quantos - 1) * _espacoTablet) / quantos;
+        custo +=
+            quantos *
+            (math.pow(l - _larguraBotaoTablet, 2) +
+                math.pow(altura - alturaIdeal, 2));
+      }
+    }
+    return (linha, custo);
   }
 
   Widget _buildBlocoCategoria(
     String categoria,
     List<BotaoAAC> botoes,
     bool modoDaltonismo,
-    double larguraCelula,
+    double alturaCelula,
+    int colunas,
   ) {
-    final corBloco =
-        botoes.isEmpty
+    final corCategoria =
+        categoriasFixas.contains(categoria)
+            ? corDasCategorias[categoria]!
+            : botoes.isEmpty
             ? Colors.indigo
             : _corDoBotao(categoria, botoes.first, modoDaltonismo);
-    final altura = larguraCelula / _proporcao(Orientation.landscape, true);
+    // Categoria neutra (branca) usa cinza para o bloco continuar visível
+    final corBloco =
+        _contorno(corCategoria) == null ? corCategoria : Colors.blueGrey;
 
     return Container(
       // O contorno também ocupa espaço: o total (folga + contorno) é
@@ -1820,12 +1482,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         ),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
               categoria,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ),
@@ -1835,26 +1499,45 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               style: TextStyle(fontSize: 15),
             )
           else
-            Wrap(
-              spacing: _espacoTablet,
-              runSpacing: _espacoTablet,
-              children: [
-                for (final botao in botoes)
-                  SizedBox(
-                    // Folga mínima para o arredondamento não quebrar a linha
-                    width: larguraCelula - 0.05,
-                    height: altura,
-                    child: _buildBotaoTablet(
+            // Ocupa toda a altura do bloco, igual à do vizinho mais alto
+            Expanded(
+              child: GradePreenchida(
+                colunas: colunas,
+                alturaLinha: alturaCelula,
+                espaco: _espacoTablet,
+                preencherAltura: true,
+                children: [
+                  for (final botao in botoes)
+                    _buildBotaoTablet(
                       botao,
                       _corDoBotao(categoria, botao, modoDaltonismo),
                       PaletaAcessivel.textoSobre(
                         _corDoBotao(categoria, botao, modoDaltonismo),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
         ],
+      ),
+    );
+  }
+
+  bool _semFigura(BotaoAAC btn) => btn.imagePath == null && btn.icon == null;
+
+  Widget _palavraGrande(String texto, Color cor) {
+    return Center(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          texto,
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: 28,
+            fontWeight: FontWeight.bold,
+            color: cor,
+          ),
+        ),
       ),
     );
   }
@@ -1865,41 +1548,45 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
         backgroundColor: cor,
+        side: _contorno(cor),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
       ),
       onPressed: () => falarPalavra(btn.label),
       onLongPress: () => _mostrarDialogoExcluirBotao(btn),
-      child: Column(
-        children: [
-          Expanded(
-            child:
-                btn.imagePath != null
-                    ? _buildImagemBotao(btn.imagePath!)
-                    : FittedBox(
-                      fit: BoxFit.contain,
-                      child: Icon(
-                        btn.icon ?? Icons.help_outline,
-                        size: 80,
+      child:
+          _semFigura(btn)
+              ? _palavraGrande(btn.label, corConteudo)
+              : Column(
+                children: [
+                  Expanded(
+                    child:
+                        btn.imagePath != null
+                            ? _buildImagemBotao(btn.imagePath!)
+                            : FittedBox(
+                              fit: BoxFit.contain,
+                              child: Icon(
+                                btn.icon ?? Icons.help_outline,
+                                size: 80,
+                                color: corConteudo,
+                              ),
+                            ),
+                  ),
+                  const SizedBox(height: 2),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      btn.label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
                         color: corConteudo,
                       ),
                     ),
-          ),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              btn.label,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: corConteudo,
+                  ),
+                ],
               ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -1921,6 +1608,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: cor,
+          side: _contorno(cor),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -1928,64 +1616,62 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         ),
         onPressed: () => falarPalavra(btn.label),
         onLongPress: () => _mostrarDialogoExcluirBotao(btn),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // IMAGEM OU ÍCONE: encolhe em botões pequenos, em vez de cortar
-            Flexible(
-              flex: 3,
-              child: SizedBox(
-                height: orientation == Orientation.portrait ? 60 : 45,
-                child:
-                    btn.imagePath != null
-                        ? _buildImagemBotao(btn.imagePath!)
-                        : FittedBox(
+        child:
+            _semFigura(btn)
+                ? _palavraGrande(btn.label, corConteudo)
+                : Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // IMAGEM OU ÍCONE: encolhe em botões pequenos, em vez de cortar
+                    Flexible(
+                      flex: 3,
+                      child: SizedBox(
+                        height: orientation == Orientation.portrait ? 60 : 45,
+                        child:
+                            btn.imagePath != null
+                                ? _buildImagemBotao(btn.imagePath!)
+                                : FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Icon(
+                                    btn.icon ?? Icons.help_outline,
+                                    size:
+                                        orientation == Orientation.portrait
+                                            ? 34
+                                            : 28,
+                                    color: corConteudo,
+                                  ),
+                                ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 4),
+
+                    // TEXTO: também encolhe junto com o botão
+                    Flexible(
+                      flex: 2,
+                      child: SizedBox(
+                        height: orientation == Orientation.portrait ? 40 : 28,
+                        child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Icon(
-                            btn.icon ?? Icons.help_outline,
-                            size: orientation == Orientation.portrait ? 34 : 28,
-                            color: corConteudo,
+                          child: Text(
+                            btn.label,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize:
+                                  orientation == Orientation.portrait ? 18 : 14,
+                              fontWeight: FontWeight.w600,
+                              color: corConteudo,
+                            ),
                           ),
                         ),
-              ),
-            ),
-
-            const SizedBox(height: 4),
-
-            // TEXTO: também encolhe junto com o botão
-            Flexible(
-              flex: 2,
-              child: SizedBox(
-                height: orientation == Orientation.portrait ? 40 : 28,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    btn.label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: orientation == Orientation.portrait ? 18 : 14,
-                      fontWeight: FontWeight.w600,
-                      color: corConteudo,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
-}
-
-// Resultado do planejamento: as linhas e o custo (quanto menor, menos espaço
-// desperdiçado e mais perto do tamanho ideal de botão).
-class _PlanoBlocos {
-  final double custo;
-  final List<_LinhaBlocos> linhas;
-
-  const _PlanoBlocos(this.custo, this.linhas);
 }
 
 // Uma linha de blocos de categoria no tablet: quais blocos, quantas colunas de
@@ -2002,6 +1688,9 @@ class _LinhaBlocos {
     this.larguraCelula,
     this.padding,
   );
+
+  // Botões muito largos não ficam mais altos por isso
+  double get alturaCelula => math.min(larguraCelula, 200) / 0.95;
 
   double larguraBloco(int posicao) {
     final c = colunas[posicao];

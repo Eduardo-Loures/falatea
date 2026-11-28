@@ -4,6 +4,7 @@ import 'package:projeto/games/emocoes_game.dart';
 import 'package:projeto/games/escolher_game.dart';
 import 'package:projeto/games/rotina_game.dart';
 import 'package:projeto/pages/jogos_page.dart';
+import 'package:projeto/widgets/grade_preenchida.dart';
 
 import '../helpers/ambiente.dart';
 
@@ -138,6 +139,18 @@ void testarJogoDeEscolha({
       await encerrar(tester, ambiente);
     });
 
+    testWidgets('trocar de fase não fala sozinho', (tester) async {
+      final (ambiente, certa) = await abrir(tester);
+      final antes = ambiente.voz.falas.length;
+
+      await tocar(tester, botao(certa));
+      await tocar(tester, find.text('Continuar'));
+
+      expect(ambiente.voz.falas.length, antes);
+
+      await encerrar(tester, ambiente);
+    });
+
     testWidgets('o botão de ouvir repete a palavra atual', (tester) async {
       final (ambiente, certa) = await abrir(tester);
       final antes = ambiente.voz.falas.length;
@@ -234,7 +247,7 @@ void main() {
             tester
                 .widgetList<Text>(
                   find.descendant(
-                    of: find.byType(GridView),
+                    of: find.byType(GradePreenchida),
                     matching: find.byType(Text),
                   ),
                 )
