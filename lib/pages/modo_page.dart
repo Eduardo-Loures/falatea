@@ -85,7 +85,12 @@ class ModoPage extends StatelessWidget {
                               final perfilService =
                                   context.read<PerfilService>();
 
-                              await perfilService.carregarDadosUsuario();
+                              // Com os perfis já na memória, abre na hora e
+                              // atualiza em segundo plano; senão, espera o banco
+                              final carregamento =
+                                  perfilService.carregarDadosUsuario();
+                              if (!perfilService.temPerfis) await carregamento;
+                              if (!context.mounted) return;
 
                               if (perfilService.temPerfis) {
                                 Navigator.push(
