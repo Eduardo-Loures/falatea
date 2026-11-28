@@ -31,7 +31,8 @@ void main() async {
         providers: [
           ChangeNotifierProvider(create: (_) => AuthService()),
           ChangeNotifierProvider(create: (_) => PerfilService()),
-          ChangeNotifierProvider(create: (_) => TtsService()),
+          // Criado já na abertura, para a voz estar pronta no primeiro toque
+          ChangeNotifierProvider(lazy: false, create: (_) => TtsService()),
           ChangeNotifierProvider(create: (_) => AcessibilidadeService()),
           // Criado já na abertura, para o app travado voltar a fixar a tela
           ChangeNotifierProvider(

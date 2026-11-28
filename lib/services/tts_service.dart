@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,10 +26,15 @@ class TtsService extends ChangeNotifier {
   double _tomVoz = 1.0;
   double _volume = 1.0;
   bool _isInitialized = false;
+  late Future<void> _inicializacao;
 
   // Texto que está sendo falado agora e número do pedido mais recente
   String? _falando;
   int _pedido = 0;
+
+  /// Máximo de textos esperando a vez de ser falados
+  static const limiteFila = 4;
+  final Queue<String> _fila = Queue<String>();
 
   bool get vozFeminina => _vozFeminina;
 
@@ -41,7 +47,7 @@ class TtsService extends ChangeNotifier {
   FlutterTts get tts => _tts;
 
   TtsService() {
-    _inicializar();
+    _inicializacao = _inicializar();
   }
 
   Future<void> _inicializar() async {
@@ -83,10 +89,21 @@ class TtsService extends ChangeNotifier {
 
       _isInitialized = true;
       debugPrint('✅ TTS inicializado');
+
+      // Se ninguém pediu uma fala ainda, deixa a voz pronta para a primeira
+      if (Platform.isAndroid && _pedido == 0) _aquecerVoz();
     } catch (e) {
       debugPrint('❌ Erro ao inicializar TTS: $e');
       _isInitialized = false;
     }
+  }
+
+  // A primeira síntese é a mais lenta: faz uma sem som já na abertura. Os
+  // pedidos vão sem esperar, em ordem, para um toque não ficar no meio deles.
+  void _aquecerVoz() {
+    _tts.setVolume(0).ignore();
+    _tts.speak('a').ignore();
+    _tts.setVolume(_volume).ignore();
   }
 
   Future<void> _carregarConfiguracoes() async {
@@ -133,28 +150,24 @@ class TtsService extends ChangeNotifier {
 
       await _tts.setPitch(_tomVoz);
 
-      // ESTRATÉGIA: Tenta usar vozes de alta qualidade, se não conseguir usa offline
+      // Prefere a voz instalada no aparelho, que responde sem depender da
+      // internet; a voz de rede fica como reserva
+      final nomeBase = _vozFeminina ? 'pt-br-x-pte' : 'pt-br-x-ptd';
       bool vozDefinida = false;
 
       try {
-        // TENTA PRIMEIRO: Vozes de alta qualidade (network)
-        // O plugin devolve 1 se trocou a voz e 0 se ela não existe no aparelho
-        final resultado = await _tts.setVoice({
-          "name": _vozFeminina ? "pt-br-x-pte-network" : "pt-br-x-ptd-network",
-          "locale": "pt-BR",
-        });
-        vozDefinida = resultado == 1;
-        debugPrint(
-          vozDefinida
-              ? '✅ Voz de alta qualidade definida'
-              : '⚠️ Voz de alta qualidade não existe neste aparelho',
-        );
+        if (await _vozInstalada('$nomeBase-local')) {
+          vozDefinida = await _definirVoz('$nomeBase-local');
+        }
+        if (!vozDefinida) {
+          vozDefinida = await _definirVoz('$nomeBase-network');
+        }
       } catch (e) {
-        debugPrint('⚠️ Vozes de alta qualidade não disponíveis: $e');
+        debugPrint('⚠️ Vozes preferidas não disponíveis: $e');
         vozDefinida = false;
       }
 
-      // FALLBACK: Se não conseguiu definir vozes network, usa vozes offline
+      // FALLBACK: sem as vozes preferidas, procura outra voz em português
       if (!vozDefinida) {
         try {
           final voices = await _tts.getVoices;
@@ -221,6 +234,24 @@ class TtsService extends ChangeNotifier {
     }
   }
 
+  // O Android lista também vozes que ainda não foram baixadas
+  Future<bool> _vozInstalada(String nome) async {
+    final voices = await _tts.getVoices;
+    if (voices == null) return false;
+    return voices.any(
+      (v) =>
+          v['name'] == nome &&
+          !(v['features']?.toString().contains('notInstalled') ?? false),
+    );
+  }
+
+  // O plugin devolve 1 se trocou a voz e 0 se ela não existe no aparelho
+  Future<bool> _definirVoz(String nome) async {
+    final resultado = await _tts.setVoice({'name': nome, 'locale': 'pt-BR'});
+    if (resultado == 1) debugPrint('✅ Voz definida: $nome');
+    return resultado == 1;
+  }
+
   Future<void> alternarVoz() async {
     _vozFeminina = !_vozFeminina;
     await _aplicarConfiguracoes();
@@ -252,10 +283,30 @@ class TtsService extends ChangeNotifier {
   /// Se este texto ainda está sendo falado.
   bool estaFalando(String texto) => _falando == texto;
 
-  /// Fala o texto, interrompendo o anterior. Pedidos do mesmo texto feitos
-  /// antes de a fala terminar são ignorados, para toques repetidos não
-  /// recomeçarem a palavra ("co-co-co-comer").
+  /// Fala o texto depois dos que já foram pedidos, sem cortar nenhum.
+  /// Devolve false se ele foi ignorado: repetição seguida do mesmo texto
+  /// (para não virar "comer comer comer") ou fila cheia.
+  bool enfileirar(String texto) {
+    if (texto.trim().isEmpty) return false;
+    if (_falando == null) {
+      falar(texto);
+      return true;
+    }
+    final ultimo = _fila.isEmpty ? _falando : _fila.last;
+    if (texto == ultimo || _fila.length >= limiteFila) return false;
+    _fila.add(texto);
+    return true;
+  }
+
+  /// Fala o texto agora, interrompendo o anterior e esvaziando a fila.
+  /// Pedidos do mesmo texto feitos antes de a fala terminar são ignorados,
+  /// para toques repetidos não recomeçarem a palavra ("co-co-co-comer").
   Future<void> falar(String texto) async {
+    if (!estaFalando(texto)) _fila.clear();
+    await _falarAgora(texto);
+  }
+
+  Future<void> _falarAgora(String texto) async {
     if (texto.trim().isEmpty) {
       debugPrint('⚠️ Texto vazio');
       return;
@@ -266,10 +317,12 @@ class TtsService extends ChangeNotifier {
     _falando = texto;
 
     try {
+      // Aproveita a preparação em andamento; só repete se ela tiver falhado
+      await _inicializacao;
       if (!_isInitialized) {
         debugPrint('⚠️ Reinicializando TTS...');
-        await _inicializar();
-        await Future.delayed(const Duration(milliseconds: 300));
+        _inicializacao = _inicializar();
+        await _inicializacao;
       }
 
       await _tts.stop();
@@ -293,13 +346,20 @@ class TtsService extends ChangeNotifier {
     } catch (e) {
       debugPrint('❌ Erro ao falar: $e');
       _isInitialized = false;
-      await _inicializar();
+      _inicializacao = _inicializar();
+      await _inicializacao;
     } finally {
-      if (pedido == _pedido) _falando = null;
+      // Se ninguém interrompeu esta fala, passa para a próxima da fila
+      if (pedido == _pedido) {
+        _falando = null;
+        if (_fila.isNotEmpty) unawaited(_falarAgora(_fila.removeFirst()));
+      }
     }
   }
 
+  /// Interrompe a fala atual e descarta as que estavam esperando.
   Future<void> parar() async {
+    _fila.clear();
     _pedido++;
     _falando = null;
     try {

@@ -94,6 +94,54 @@ void main() {
       voz.falaEmCurso!.complete();
     });
 
+    test('palavras enfileiradas são faladas em ordem, sem cortar', () async {
+      final tts = TtsService();
+      await aguardar();
+      voz.falaEmCurso = Completer<void>();
+
+      expect(tts.enfileirar('eu'), isTrue);
+      expect(tts.enfileirar('quero'), isTrue);
+      expect(tts.enfileirar('água'), isTrue);
+      await aguardar();
+      expect(voz.falas, ['eu']);
+
+      voz.falaEmCurso!.complete();
+      await aguardar();
+      expect(voz.falas, ['eu', 'quero', 'água']);
+    });
+
+    test('a fila ignora repetição seguida e respeita o limite', () async {
+      final tts = TtsService();
+      await aguardar();
+      voz.falaEmCurso = Completer<void>();
+
+      expect(tts.enfileirar('eu'), isTrue);
+      expect(tts.enfileirar('eu'), isFalse);
+      for (var i = 0; i < TtsService.limiteFila; i++) {
+        expect(tts.enfileirar('palavra $i'), isTrue);
+      }
+      expect(tts.enfileirar('sobrando'), isFalse);
+
+      voz.falaEmCurso!.complete();
+      await aguardar();
+      expect(voz.falas, hasLength(TtsService.limiteFila + 1));
+    });
+
+    test('parar descarta as palavras que estavam esperando', () async {
+      final tts = TtsService();
+      await aguardar();
+      voz.falaEmCurso = Completer<void>();
+
+      tts.enfileirar('eu');
+      tts.enfileirar('quero');
+      await aguardar();
+      await tts.parar();
+      voz.falaEmCurso!.complete();
+      await aguardar();
+
+      expect(voz.falas, ['eu']);
+    });
+
     test('falha do motor de voz não derruba o app', () async {
       final tts = TtsService();
       await aguardar();
@@ -244,12 +292,28 @@ void main() {
       expect(await ultimaVoz(), 'pt-br-female-1');
     });
 
-    test('com a voz de rede disponível, o fallback não é usado', () async {
+    test('prefere a voz instalada no aparelho à voz de rede', () async {
       voz.retornoSetVoice = 1;
+      voz.vozes = [
+        {'name': 'pt-br-x-pte-local', 'locale': 'pt-BR'},
+      ];
+      TtsService();
+
+      expect(await ultimaVoz(), 'pt-br-x-pte-local');
+    });
+
+    test('voz local não baixada dá lugar à voz de rede', () async {
+      voz.retornoSetVoice = 1;
+      voz.vozes = [
+        {
+          'name': 'pt-br-x-pte-local',
+          'locale': 'pt-BR',
+          'features': 'notInstalled',
+        },
+      ];
       TtsService();
 
       expect(await ultimaVoz(), 'pt-br-x-pte-network');
-      expect(voz.chamadas.map((c) => c.method), isNot(contains('getVoices')));
     });
   });
 

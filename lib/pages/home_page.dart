@@ -49,6 +49,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   // Palavras acumuladas na caixa de fala, na ordem dos toques
   final List<String> _frase = [];
   Timer? _timerLimparFrase;
+  late final TtsService _tts;
   static const _tempoParaLimpar = Duration(seconds: 15);
 
   //Categorias Fixas
@@ -95,6 +96,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    _tts = context.read<TtsService>();
 
     _aplicarPaletaCategoriasFixas(
       context.read<AcessibilidadeService>().modoDaltonismo,
@@ -267,6 +269,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       );
     } catch (_) {}
     _timerLimparFrase?.cancel();
+    _tts.parar();
     tabController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -508,20 +511,19 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   // MANIPULAÇÃO DE FALA
   void falarPalavra(String palavra) {
-    final tts = context.read<TtsService>();
-    // Toque repetido antes de a palavra terminar: não fala nem acumula
-    if (tts.estaFalando(palavra)) return;
+    // A palavra espera a vez de ser falada; se for ignorada, não acumula
+    if (!_tts.enfileirar(palavra)) return;
 
     setState(() => _frase.add(palavra));
     // Cada palavra nova reinicia a contagem para a caixa limpar sozinha
     _timerLimparFrase?.cancel();
     _timerLimparFrase = Timer(_tempoParaLimpar, _limparTexto);
-    tts.falar(palavra);
   }
 
   void _limparTexto() {
     _timerLimparFrase?.cancel();
     if (!mounted) return;
+    _tts.parar();
     setState(_frase.clear);
   }
 
