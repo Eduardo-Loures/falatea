@@ -25,8 +25,8 @@ class AjudaPictogramasPage extends StatelessWidget {
     ),
     (
       'Pesquise a palavra',
-      'Digite o que procura, por exemplo "banana". Se o site não estiver em '
-          'português, mude em "Escolha o seu idioma".',
+      'Se o site não estiver em português do Brasil, mude em "Escolha o seu '
+          'idioma". Depois digite o que procura, por exemplo "banana".',
     ),
     (
       'Baixe o pictograma',
