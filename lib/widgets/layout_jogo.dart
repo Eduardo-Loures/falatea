@@ -4,8 +4,8 @@ import 'package:projeto/widgets/grade_preenchida.dart';
 /// Layout comum dos jogos: nada é cortado em telas pequenas ou na horizontal.
 /// Em pé, a tela inteira rola. Deitado, a pergunta fica ao lado das respostas.
 ///
-/// Em telas grandes (tablet) o conteúdo ganha largura máxima e, deitado, as
-/// respostas são redimensionadas para caberem na altura disponível, sem rolar.
+/// Em telas grandes (tablet) o conteúdo ganha largura máxima e as respostas são
+/// redimensionadas para caberem na altura disponível, em pé ou deitado.
 class LayoutJogo extends StatelessWidget {
   final Widget cabecalho;
   final int itemCount;
@@ -24,6 +24,7 @@ class LayoutJogo extends StatelessWidget {
   static const double _larguraMaxDeitado = 1200;
   static const double _margem = 16;
   static const double _folgaGrade = 6;
+  static const double _larguraMinTablet = 600;
 
   /// Ajusta a proporção das células para que todas as linhas caibam na altura
   /// disponível. Só cresce até [_limiteAjuste] vezes a proporção original, para
@@ -79,6 +80,36 @@ class LayoutJogo extends StatelessWidget {
     );
   }
 
+  /// Em pé no tablet: as respostas encolhem até caber abaixo da pergunta. Se
+  /// nem no limite do ajuste couberem, a tela rola.
+  Widget _emPeNoTablet() {
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(_margem, _margem, _margem, 12),
+          sliver: SliverToBoxAdapter(child: cabecalho),
+        ),
+        SliverLayoutBuilder(
+          builder: (context, sliver) {
+            final largura = sliver.crossAxisExtent - _margem * 2;
+            // O que sobra da tela depois da pergunta
+            final altura =
+                sliver.viewportMainAxisExtent -
+                sliver.precedingScrollExtent -
+                _margem;
+
+            return SliverPadding(
+              padding: const EdgeInsets.fromLTRB(_margem, 0, _margem, _margem),
+              sliver: SliverToBoxAdapter(
+                child: _grade(_ajustar(gridDelegate, largura, altura)),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final deitado = MediaQuery.of(context).orientation == Orientation.landscape;
@@ -128,20 +159,25 @@ class LayoutJogo extends StatelessWidget {
           );
         }
 
+        final tablet = constraints.maxWidth >= _larguraMinTablet;
+
         return Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: _larguraMaxEmPe),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(_margem),
-              child: Column(
-                children: [
-                  cabecalho,
-                  const SizedBox(height: 12),
-                  _grade(gridDelegate),
-                ],
-              ),
-            ),
+            child:
+                tablet
+                    ? _emPeNoTablet()
+                    : SingleChildScrollView(
+                      padding: const EdgeInsets.all(_margem),
+                      child: Column(
+                        children: [
+                          cabecalho,
+                          const SizedBox(height: 12),
+                          _grade(gridDelegate),
+                        ],
+                      ),
+                    ),
           ),
         );
       },

@@ -4,9 +4,11 @@ Execução: 03/11/2026. Etapas sem participação de terceiros: testes automatiz
 
 As seções 2 a 7 registram o estado **antes das correções**. O resultado depois de corrigir os defeitos de alta severidade está na seção 11.
 
-**Atualização de 24/11/2026.** O app mudou depois das rodadas descritas abaixo: novo vocabulário fixo (6 categorias, 38 botões), layout de tablet, modo seguro (cadeado com PIN) e remoção do jogo "Cores". As seções 2 a 12 continuam descrevendo o estado de cada rodada, quando o app tinha 5 categorias, 20 botões e 4 jogos. **O estado atual e os números vigentes estão na seção 14.**
+**Atualização de 24/11/2026.** O app mudou depois das rodadas descritas abaixo: novo vocabulário fixo (6 categorias, 38 botões), layout de tablet, modo seguro (cadeado com PIN) e remoção do jogo "Cores". As seções 2 a 12 continuam descrevendo o estado de cada rodada, quando o app tinha 5 categorias, 20 botões e 4 jogos. O estado daquele momento está na seção 13.
 
-**Atualização de 26/11/2026.** Nova rodada de mudanças no app: fixação de tela no modo seguro, toques repetidos, montagem de frases, jogos sem fala na entrada, fotos menores, conta mantida conectada e rota da seta de voltar. Depois, a fonte sem uso foi retirada do pacote (D16).
+**Atualização de 26/11/2026.** Nova rodada de mudanças no app: fixação de tela no modo seguro, toques repetidos, montagem de frases, jogos sem fala na entrada, fotos menores, conta mantida conectada e rota da seta de voltar. Depois, a fonte sem uso foi retirada do pacote (D16). O estado daquele momento está na seção 14.
+
+**Atualização de 29/11/2026.** Cores pela chave de Fitzgerald, fila de fala, nova tela de criar botão, guia de pictogramas e jogos ajustados à altura do tablet. **O estado atual e os números vigentes estão na seção 15.**
 
 **Alcance.** Este relatório mostra se o app funciona como especificado e o que as diretrizes técnicas apontam. Ele não mostra que o app é adequado ou eficaz para pessoas com TEA. Isso depende de avaliação com especialistas e usuários.
 
@@ -425,7 +427,7 @@ As regras do Firestore (30 de 30) não foram alteradas nem reexecutadas desde a 
 - **Avaliação por especialistas e usuários:** não realizada. O vocabulário novo ainda precisa de revisão por especialista.
 - **Logo da abertura:** a tela de abertura ainda usa tamanho fixo de 320.
 
-## 14. Estado atual (26/11/2026)
+## 14. Estado em 26/11/2026
 
 ### O que mudou
 
@@ -504,7 +506,102 @@ O defeito D16 está **corrigido**: as fotos foram reduzidas (a tabela de memóri
 - **Celular real:** segue sem execução. Acrescente ao roteiro da seção 9: soltar a fixação pelo gesto do aparelho e pelo PIN, tocar várias vezes no mesmo botão ouvindo o resultado e conferir se 15 s é um tempo adequado para a limpeza.
 - **Versão do Flutter:** com a 3.50.1, o build Android falha, porque ela exige um Gradle mais novo que o do projeto.
 
-## 15. Referências
+## 15. Estado atual (29/11/2026)
+
+### O que mudou
+
+| Mudança | Detalhe |
+|---|---|
+| Cores dos botões | A cor passou a seguir a classe da palavra (chave de Fitzgerald adaptada), com variante para o modo daltonismo. "cansado" e "com dor" passaram para Sentimentos |
+| Grade de botões | Os botões preenchem os blocos, sem espaços vazios; tablet pequeno deitado usa o layout de tablet |
+| Criar botão | Nova tela, com prévia e escolha do tipo de palavra, sem seletor de ícones |
+| Guia de pictogramas | Passo a passo com botão que abre a pesquisa do ARASAAC em português do Brasil |
+| Fala | A voz é preparada na abertura do app. Palavras tocadas em sequência entram em uma fila (até 4 esperando), sem cortar a anterior; o toque repetido é ignorado. Substitui a interrupção descrita na seção 14 |
+| Voz nas configurações | Tipo de voz em seletor; a voz só toca em "Testar Voz" |
+| Jogos | Não falam ao trocar de fase. No tablet em pé, os cartões se ajustam à altura da tela (antes, a última fileira só aparecia com rolagem) |
+| Abertura | O modo comunicação abre sem esperar o banco |
+| Ícone | Ícone do app com as crianças do logo |
+
+### Resultado da suíte
+
+Executada em 29/11/2026 com `flutter test` (Flutter 3.38.3).
+
+| Medida | 26/11/2026 | 28/11/2026 | 29/11/2026 |
+|---|---:|---:|---:|
+| Testes Flutter | 484 | 506 | **513** |
+| Passaram | 471 | 496 | **503** |
+| Falharam | 12 | 9 | **9** |
+| Pulados | 1 | 1 | 1 |
+
+| Conjunto | Testes | Passaram | Falharam | Pulados |
+|---|---:|---:|---:|---:|
+| Modelos de dados | 13 | 13 | 0 | 0 |
+| Serviço de perfis, categorias e botões | 29 | 29 | 0 | 0 |
+| Autenticação | 17 | 17 | 0 | 0 |
+| Voz e preferências de acessibilidade | 25 | 25 | 0 | 0 |
+| Modo seguro (fixação de tela) | 2 | 2 | 0 | 0 |
+| Imagens e fontes empacotadas | 6 | 6 | 0 | 0 |
+| Cores: contraste e daltonismo simulado | 18 | 15 | 3 | 0 |
+| Jogos | 23 | 23 | 0 | 0 |
+| Jogos no tablet em pé | 3 | 3 | 0 | 0 |
+| Prancha de comunicação | 24 | 24 | 0 | 0 |
+| Categorias e daltonismo | 9 | 9 | 0 | 0 |
+| Guia de pictogramas | 2 | 2 | 0 | 0 |
+| Abertura do app | 2 | 2 | 0 | 0 |
+| Login, cadastro e avisos | 30 | 30 | 0 | 0 |
+| Exclusão de conta | 6 | 6 | 0 | 0 |
+| Diretrizes de acessibilidade por tela | 75 | 68 | 6 | 1 |
+| Rótulos para leitor de tela | 13 | 13 | 0 | 0 |
+| Layout (tamanhos de tela e escalas de fonte) | 216 | 216 | 0 | 0 |
+| **Total Flutter** | **513** | **503** | **9** | **1** |
+
+As regras do Firestore (30 de 30) foram executadas pela última vez em 26/11/2026 e não entram no total acima.
+
+As 9 reprovações são de acabamento visual:
+
+| Defeito | Reprovações |
+|---|---:|
+| D14 Selo e marca de seleção com pouco contraste | 3 |
+| D15 Alvos de toque abaixo do mínimo, em dois diálogos | 3 |
+| D17 Textos secundários pouco abaixo de 4,5:1 | 3 |
+
+**D18 corrigido:** com a nova paleta, a menor diferença entre as cores de duas classes passou o critério de 20.
+
+### Cores dos botões
+
+| Medida | Resultado |
+|---|---|
+| Menor contraste entre texto e fundo, paleta padrão | 5,90:1 (pergunta) |
+| Menor contraste entre texto e fundo, modo daltonismo | 4,99:1 (pergunta) |
+| Menor Delta E com daltonismo simulado, variante para daltonismo | 27,9 |
+| Menor Delta E com daltonismo simulado, paleta padrão | 10,0 (substantivo e social, tritanopia) |
+
+A classificação das palavras não foi validada por profissional. Em relação ao tutorial do ARASAAC, "acabou" é tratada como verbo (no ARASAAC, expressão social) e as palavras que nomeiam pessoas, como "mamãe" e "professor", usam amarelo (no ARASAAC, substantivos são laranja).
+
+### Outras medidas
+
+| Medida | 29/11/2026 |
+|---|---:|
+| APK release universal | 56,2 MB |
+| `flutter analyze` | 1 aviso, sobre a API depreciada `fetchSignInMethodsForEmail` |
+
+### Verificado em tablet (Lenovo Tab M9, Android 13)
+
+Conferido em 29/11/2026, com o APK release, por capturas e gravações de tela:
+
+- **Jogos em pé:** os três jogos abriram com todos os cartões visíveis; "Emoções" (com dica) e "Minha Rotina" foram concluídos.
+- **Comunicação:** montagem de frase em pé e deitado.
+- **Botão personalizado:** criação com foto do aparelho e exclusão por toque longo.
+- **Modo seguro:** com o cadeado ligado, o app ficou fixado, o toque em uma palavra a levou à caixa de fala e o PIN liberou o aparelho. O primeiro toque fora do aviso do Android apenas o fecha.
+
+### Limites e lacunas
+
+- **Áudio:** a qualidade da fala não foi avaliada nesta rodada.
+- **Celular físico:** não há neste relatório registro de execução.
+- **Ainda sem verificação:** TalkBack, voz sem internet, latência da fala, desempenho (`tool/medir_desempenho.ps1`), migração de um perfil antigo com botões personalizados e uso de um pictograma baixado do ARASAAC.
+- **Avaliação por especialistas e usuários:** não realizada.
+
+## 16. Referências
 
 BRITTO, T. C. P.; PIZZOLATO, E. B. GAIA: uma proposta de um guia de recomendações de acessibilidade de interfaces Web com foco em aspectos do Autismo. **Revista Brasileira de Informática na Educação**, v. 26, n. 2, 2018.
 
