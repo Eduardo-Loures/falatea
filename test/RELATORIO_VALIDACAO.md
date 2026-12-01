@@ -436,7 +436,7 @@ As regras do Firestore (30 de 30) não foram alteradas nem reexecutadas desde a 
 | Fixação de tela | Com o cadeado ligado, o app usa a fixação de tela do Android e volta a se fixar quando é reaberto. Solta ao desativar o cadeado |
 | Toques repetidos | Toques na palavra que está sendo falada são ignorados. Outro botão interrompe e fala a nova palavra |
 | Montagem de frases | A caixa de fala acumula as palavras, fica fixa no topo, limpa sozinha 15 s após a última palavra e tem botão de limpar. Responde ao primeiro ponto de discussão da seção 4 e à observação sobre a barra de fala na heurística 3 (seção 6) |
-| Jogos | "Qual é?" e "Emoções" não falam ao entrar; a fala na troca de fase continua. Os três jogos carregam as figuras ao abrir |
+| Jogos | "Qual é?" e "Emoções" não falam ao entrar. Os três jogos carregam as figuras ao abrir. *(Em 01/12/2026: nos três jogos, tocar numa opção fala o nome dela; a troca de fase não fala sozinha.)* |
 | Fotos menores | 8 fotos reduzidas para no máximo 900 px: de cerca de 24 MB para 1,5 MB |
 | Conta mantida conectada | **Defeito corrigido:** a tela de abertura pedia login a cada abertura, mesmo com a conta conectada |
 | Seta de voltar | Na comunicação, volta para "Escolha um modo", e não mais para a seleção de perfil |

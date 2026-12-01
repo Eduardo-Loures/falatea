@@ -139,14 +139,18 @@ void testarJogoDeEscolha({
       await encerrar(tester, ambiente);
     });
 
-    testWidgets('trocar de fase não fala sozinho', (tester) async {
+    testWidgets('tocar numa opção fala o nome dela e trocar de fase não fala', (
+      tester,
+    ) async {
       final (ambiente, certa) = await abrir(tester);
       final antes = ambiente.voz.falas.length;
 
       await tocar(tester, botao(certa));
-      await tocar(tester, find.text('Continuar'));
+      expect(ambiente.voz.falas.length, antes + 1);
+      expect(resposta(ambiente.voz.falas.last), certa);
 
-      expect(ambiente.voz.falas.length, antes);
+      await tocar(tester, find.text('Continuar'));
+      expect(ambiente.voz.falas.length, antes + 1);
 
       await encerrar(tester, ambiente);
     });

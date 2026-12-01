@@ -53,7 +53,7 @@ Além da comunicação, o app conta com **perfis independentes** (um por crianç
 | **Emoções** | Reconhecer expressões faciais (feliz, triste, bravo, cansado). |
 | **Minha Rotina** | Colocar em ordem os passos de atividades do dia a dia (escovar os dentes, tomar banho, dormir…). |
 
-Os jogos têm estrelas como recompensa e um botão de ajuda. Em **Qual é?** e **Emoções**, nada é falado ao entrar: a palavra toca pelo botão de ouvir e, depois de um acerto, na fase seguinte.
+Os jogos têm estrelas como recompensa e um botão de ajuda. Nos três jogos, tocar numa opção fala o nome dela. Em **Qual é?** e **Emoções**, nada é falado ao entrar: a palavra toca pelo botão de ouvir.
 
 ### Acessibilidade
 - **Modo daltonismo**: troca as cores das categorias e dos jogos por uma paleta acessível (baseada em Okabe-Ito).
