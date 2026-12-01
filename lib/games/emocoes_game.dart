@@ -85,6 +85,8 @@ class _EmocoesGameState extends State<EmocoesGame>
   }
 
   void selecionarResposta(String respostaSelecionada) {
+    tts.falar(respostaSelecionada);
+
     final respostaCorreta = fasesEmbaralhadas[faseAtual]['resposta'];
 
     if (respostaSelecionada == respostaCorreta) {

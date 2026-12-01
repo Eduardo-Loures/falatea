@@ -118,6 +118,8 @@ class _EscolherPictogramaGameState extends State<EscolherPictogramaGame>
   }
 
   void selecionarResposta(String resposta) {
+    tts.falar(resposta);
+
     final respostaCorreta = fasesEmbaralhadas[faseAtual]['resposta'];
 
     if (resposta == respostaCorreta) {
